@@ -79,6 +79,8 @@ The foreign key columns are indexed. An assignment that breaks a constraint is s
 
 ## HTTP API
 
+Every path below except `/dev/login` starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
+
 | Method and path | Access |
 | --- | --- |
 | `POST /dev/login` | Local profile only |

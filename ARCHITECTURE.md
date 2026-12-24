@@ -11,6 +11,7 @@
 - [Local system](#local-system)
 - [Folders and modules](#folders-and-modules)
 - [Project decisions](#project-decisions)
+- [API design](#api-design)
 - [Assumptions](#assumptions)
 - [Open questions](#open-questions)
 - [Risks](#risks)
@@ -185,6 +186,26 @@ Aurora keeps only the latest status of each robot, along with incidents and aler
 ### No frontend
 
 The project has no web pages. The system offers an HTTP API and commands, and the API is enough for a web app to use. A status page inside this project was rejected because it would add a second thing to build and run without changing how the service works.
+
+## API design
+
+These decisions apply to every HTTP endpoint in the system.
+
+### Versioning
+
+Endpoints sit under `/api/v1`, so a breaking change can be offered as a new version while clients move over. The local `/dev/login` endpoint is outside the versioned API. A version header was rejected because it is harder to see in logs and to route at the load balancer.
+
+### Requests and responses
+
+Resources are named with plural nouns. Requests and responses are records with snake case field names, which matches the command output, and timestamps are in UTC. Input is validated at the edge, and unknown fields are rejected so that a mistyped field is not silently ignored. Returning entities directly was rejected because it ties clients to the database model and can leak fields.
+
+### Errors
+
+Every error uses the Problem Details format of RFC 9457. One controller advice produces it, and the security handlers use the same form for authentication and access failures. A custom error format was rejected because clients would have to learn it and Spring already supports the standard.
+
+### Lists
+
+List endpoints use a cursor and a limit, sorted by id, with a default of 50 records and a maximum of 200. The fleet status list can also be narrowed by company or store. Returning whole lists was rejected because there are 10,000 robots. Page numbers were rejected because records can be skipped or repeated while the data changes.
 
 ## Assumptions
 

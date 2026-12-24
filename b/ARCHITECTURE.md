@@ -22,7 +22,7 @@ flowchart LR
 
 ## Getting heartbeats in
 
-Each robot may publish only under its own identity, which its IoT policy enforces. The consumer reads heartbeats in batches, keeps the latest one for each robot and writes them with one bulk upsert. The last seen time is the time the server received the heartbeat, and it never moves backwards. Locally, `POST /heartbeats` stands in for IoT Core and the queue.
+Each robot may publish only under its own identity, which its IoT policy enforces. The consumer reads heartbeats in batches, keeps the latest one for each robot and writes them with one bulk upsert. The last seen time is the time the server received the heartbeat, and it never moves backwards. Locally, `POST /api/v1/heartbeats` stands in for IoT Core and the queue.
 
 ## Finding offline robots
 
@@ -41,7 +41,9 @@ The detector saves each alert as a row before anything is sent. The alert sender
 
 ## Keeping the status page live
 
-The status page asks `GET /fleet/status` every 5 seconds. With 300 viewers this is about 60 requests a second, which needs no push channel.
+The status page asks `GET /api/v1/fleet/status` for one page of robots every 5 seconds. With 300 viewers this is about 60 requests a second, which needs no push channel.
+
+Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
 
 | Method and path | Purpose |
 | --- | --- |

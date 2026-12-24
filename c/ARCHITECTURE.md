@@ -58,6 +58,8 @@ The schema belongs in `c/db/schema.sql`.
 
 ## HTTP API
 
+Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
+
 | Method and path | Access |
 | --- | --- |
 | `POST /releases` | Admin |

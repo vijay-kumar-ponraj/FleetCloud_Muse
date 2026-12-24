@@ -85,9 +85,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 - Use constructor injection with final fields.
 - Put `@Transactional` on public service methods, and use read only transactions for reads.
-- Keep controllers thin and validate every request body.
-- Expose records from controllers, never entities.
-- Return errors as `ProblemDetail`.
+- Keep controllers thin, with all business rules in services.
 - Group settings in `@ConfigurationProperties` records.
 - Use Jackson 3, whose core packages start with `tools.jackson`.
 - Use `@MockitoBean` in Spring tests.
@@ -100,6 +98,41 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not set `spring.jpa.open-in-view` to `true`.
 - Do not use `@MockBean`, because Spring Boot 4 removed it.
 - Do not use `javax` packages where `jakarta` packages exist.
+
+## REST API
+
+### Do
+
+- Put every endpoint under `/api/v1`, except the local `/dev/login`.
+- Name resources with plural nouns, and use the HTTP method to express the action.
+- Use request and response records, with field names in snake case.
+- Write timestamps in ISO 8601 form in UTC.
+- Mark every request body with `@Valid`, and put constraint annotations on the record fields.
+- Put constraint annotations on path and query parameters, such as `@NotBlank`, `@Size` and `@Max`.
+- Reject unknown fields in request bodies.
+- Handle every exception in one `@RestControllerAdvice` class in `app`, which extends `ResponseEntityExceptionHandler`.
+- Return every error as `ProblemDetail` with the media type `application/problem+json`.
+- List each invalid field and the reason in a validation error.
+- Return the same `ProblemDetail` form from the Spring Security handlers for status 401 and 403, because the advice does not see those errors.
+- Return 201 with a `Location` header after a create, and 204 after a delete.
+- Return 400 for invalid input, 401 without a valid token, 403 for a write that is not allowed on a readable record, 404 for a missing or unreadable record and 409 for a conflict.
+- Page every list endpoint with a cursor and a limit, with a default of 50 and a maximum of 200.
+- Check permissions on every endpoint, and deny any path that has no explicit rule.
+- Make a repeated robot report or heartbeat safe to process twice.
+- Give each request an id, and write it to the logs and to error responses.
+- Test each endpoint for success, invalid input, a missing token and access by another company.
+
+### Do not
+
+- Do not expose entities in requests or responses.
+- Do not put verbs in resource paths, except for an action such as stopping a rollout.
+- Do not return status 200 for an error.
+- Do not put stack traces, SQL, class names or internal messages in a response.
+- Do not catch exceptions in controllers to build error responses.
+- Do not put `@Validated` on a controller class, because Spring validates controller parameters itself.
+- Do not change or remove a field in `v1` in a way that breaks a client. Add `/api/v2` for that.
+- Do not take the company of the caller from a request parameter or body.
+- Do not log tokens, request bodies with personal data or other secrets.
 
 ## Hibernate 7
 
@@ -183,11 +216,24 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Declare dependency versions in `gradle/libs.versions.toml`, and let the Spring Boot BOM manage the versions it covers.
 - Use a multi-stage Docker build.
 - Define the compose services `db` and `app`, and do not publish the database port.
-- Add a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar` when you add the wrapper.
+- Keep a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar`.
+- Update the wrapper with the `gradle wrapper` task, and commit all its files.
+- Use `implementation` for a dependency unless its types are part of the module interface, which needs `api`.
+- Declare repositories only in `settings.gradle.kts`.
+- Use the Java 25 toolchain in every module.
+- Run `./gradlew clean test` before you push.
+- Copy the build files before the sources in the Dockerfile, so that dependencies stay cached.
+- Run the application in the image as a user that is not root.
+- Pin base images to a specific version.
+- Keep `data/`, `docs/private/` and build output out of the Docker context with `.dockerignore`.
 
 ### Do not
 
 - Do not add Maven files.
+- Do not use dynamic or snapshot dependency versions.
+- Do not write dependency versions in module build scripts.
+- Do not use the `latest` image tag.
+- Do not copy the data pack or any secret into an image.
 
 ## Testing
 
