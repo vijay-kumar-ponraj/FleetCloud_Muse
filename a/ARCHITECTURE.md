@@ -1,11 +1,8 @@
 # Task A: Permissions
 
-> [!NOTE]
-> This design is implemented and runs locally. The AWS parts, such as Cognito, are not deployed. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+See the [system architecture](../ARCHITECTURE.md). The permission rules, schema and API run locally, and a key generated at startup stands in for Cognito.
 
 ## Request authorization
-
-Every request has to answer whether this person may perform this action on this record.
 
 ```mermaid
 sequenceDiagram
@@ -31,7 +28,7 @@ sequenceDiagram
   S-->>W: Response
 ```
 
-The token carries only the identity of the user. The role and the active flag come from the database, so a changed or removed user loses access within 30 seconds. Locally, a key generated at startup signs the tokens in place of Cognito.
+The token carries only the identity of the user. The role and the active flag come from the database, so a changed or removed user loses access within 30 seconds.
 
 ## Rules
 
@@ -56,7 +53,7 @@ An unknown user, an inactive user or an unknown target always gets `deny`. The A
 | Hibernate filter | Limits entity queries to allowed companies |
 | Row-level security | Enforces the company boundary in PostgreSQL |
 
-The `AuthzPolicy` class takes the person, the action and the target, and it answers allow or deny. The `visible` command and the `check` command give the same answers because both follow these rules, and a test compares them.
+A test checks that `visible` lists exactly the robots that `check` allows.
 
 A company user can create, change and delete robots in their assigned stores, because those are all writes to those robots. The company of a user never changes, and a role can change only between the two company roles or between the two staff roles. A person who moves to another company gets a new user. This keeps old assignments from following a person across companies.
 

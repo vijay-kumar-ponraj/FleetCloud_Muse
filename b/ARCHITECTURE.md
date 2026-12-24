@@ -1,7 +1,6 @@
 # Task B: Fleet health
 
-> [!NOTE]
-> The schema and the `replay` command are built. The live service on AWS, and its local API and detector, are a design only. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+See the [system architecture](../ARCHITECTURE.md). The schema and the `replay` command are built. The live flow below is a design.
 
 ## Flow on AWS
 
