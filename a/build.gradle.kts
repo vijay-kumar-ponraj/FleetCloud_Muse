@@ -9,7 +9,6 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.caffeine)
 
-    testImplementation(testFixtures(project(":common")))
     testImplementation(libs.spring.boot.starter.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
