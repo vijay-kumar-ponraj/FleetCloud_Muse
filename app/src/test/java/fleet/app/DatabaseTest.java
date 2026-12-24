@@ -36,6 +36,9 @@ public abstract class DatabaseTest {
                     MountableFile.forHostPath("../b/db/schema.sql"),
                     "/docker-entrypoint-initdb.d/20-fleet-health.sql")
             .withCopyFileToContainer(
+                    MountableFile.forHostPath("../c/db/schema.sql"),
+                    "/docker-entrypoint-initdb.d/30-releases.sql")
+            .withCopyFileToContainer(
                     MountableFile.forHostPath("db/roles.sql"), "/docker-entrypoint-initdb.d/90-roles.sql");
 
     static {
