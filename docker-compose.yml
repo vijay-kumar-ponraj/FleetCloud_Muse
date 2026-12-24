@@ -8,6 +8,10 @@ services:
     # The data is rebuilt from /data, so it is kept in memory and every new container starts clean.
     tmpfs:
       - /var/lib/postgresql/data
+    volumes:
+      # Run once, in name order, when the database is created.
+      - ./a/db/schema.sql:/docker-entrypoint-initdb.d/10-permissions.sql:ro
+      - ./app/db/roles.sql:/docker-entrypoint-initdb.d/90-roles.sql:ro
     healthcheck:
       # Checking over TCP avoids the temporary server that runs while the database is first set up.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fleet"]
@@ -18,6 +22,9 @@ services:
   app:
     build: .
     image: fleet-app:local
+    environment:
+      # Enables the local login in place of Cognito.
+      SPRING_PROFILES_ACTIVE: local
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,72 @@
+package fleet.permissions.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import fleet.app.ApiExceptionHandler;
+import fleet.common.domain.ForbiddenException;
+import fleet.common.domain.NotFoundException;
+import fleet.permissions.service.*;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest
+@AutoConfigureMockMvc(addFilters = false)
+@ContextConfiguration(classes = {WebTestApplication.class, UserController.class, ApiExceptionHandler.class})
+class UserControllerTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @MockitoBean
+    UserService service;
+
+    @Test
+    void rejectsAnUnknownRole() throws Exception {
+        mvc.perform(post("/api/v1/users").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "u-9", "role": "owner"}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.role").exists());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void replacesAssignments() throws Exception {
+        mvc.perform(put("/api/v1/users/u-7/assignments").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"company_ids": [], "store_ids": ["st-1"]}"""))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deactivatesAUser() throws Exception {
+        when(service.update(any(), any()))
+                .thenReturn(new UserResponse("u-7", "company_user", "co-1", false));
+
+        mvc.perform(patch("/api/v1/users/u-7").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"active": false}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+    }
+}

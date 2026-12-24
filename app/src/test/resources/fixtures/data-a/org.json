@@ -1,0 +1,13 @@
+{
+  "companies": [{"id": "co-1", "name": "One"}, {"id": "co-2", "name": "Two"}],
+  "stores": [
+    {"id": "st-1", "company_id": "co-1", "name": "North"},
+    {"id": "st-2", "company_id": "co-1", "name": "South"},
+    {"id": "st-3", "company_id": "co-2", "name": "East"}
+  ],
+  "robots": [
+    {"id": "rb-1", "store_id": "st-1", "serial": "s-1"},
+    {"id": "rb-2", "store_id": "st-2", "serial": "s-2"},
+    {"id": "rb-3", "store_id": "st-3", "serial": "s-3"}
+  ]
+}

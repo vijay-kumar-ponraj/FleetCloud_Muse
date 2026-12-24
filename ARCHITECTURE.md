@@ -1,7 +1,7 @@
 # Fleet cloud architecture
 
 > [!NOTE]
-> This document describes the design. So far only the shared module, the build, the command dispatch and the containers exist.
+> This document describes the design. Task A is implemented, and tasks B and C are not.
 
 ## Table of contents
 
@@ -215,7 +215,7 @@ Every error uses the Problem Details format of RFC 9457. One controller advice p
 
 ### Lists
 
-List endpoints use a cursor and a limit, sorted by id, with a default of 50 records and a maximum of 200. The fleet status list can also be narrowed by company or store. Returning whole lists was rejected because there are 10,000 robots. Page numbers were rejected because records can be skipped or repeated while the data changes.
+List endpoints use a cursor and a limit, sorted by id, with a default of 50 records and a maximum of 200. A response holds the records in `items` and the position of the next page in `next_cursor`, which is null on the last page. The cursor is an opaque token that works only on the list that issued it, so clients cannot depend on its content and it can change later. Using the last id as the cursor was rejected for that reason. The fleet status list can also be narrowed by company or store. Returning whole lists was rejected because there are 10,000 robots. Page numbers were rejected because records can be skipped or repeated while the data changes.
 
 ## Assumptions
 
@@ -225,6 +225,7 @@ List endpoints use a cursor and a limit, sorted by id, with a default of 50 reco
 
 ## Open questions
 
+- Which claim of a Cognito token holds our user id? The current design uses the subject.
 - Should a company user be able to read their company record or their own user record? The current design denies both.
 - Does the replay end at the latest timestamp or at the last line of the heartbeat file? The current design uses the latest timestamp.
 - Should an account manager see the live status of all robots or only of assigned ones?

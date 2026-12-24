@@ -136,7 +136,15 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Return the same `ProblemDetail` form from the Spring Security handlers for status 401 and 403, because the advice does not see those errors.
 - Return 201 with a `Location` header after a create, and 204 after a delete.
 - Return 400 for invalid input, 401 without a valid token, 403 for a write that is not allowed on a readable record, 404 for a missing or unreadable record and 409 for a conflict.
-- Page every list endpoint with a cursor and a limit, with a default of 50 and a maximum of 200.
+- Page every list endpoint, including lists that are small today.
+- Use cursor pagination that continues after the last sort key, so that the database reads it from an index.
+- Sort by a unique key, or add the id as the last sort key.
+- Make the cursor an opaque token that names its list and a version, and reject any other value with status 400.
+- Accept a `limit` with a default of 50 and a maximum of 200, and reject a value outside that range.
+- Return the records in `items` and the next position in `next_cursor`, which is null on the last page.
+- Read one record more than the limit to find out whether another page follows.
+- Apply the same permission conditions to every page, because a cursor grants no access.
+- Test that walking all pages returns every record exactly once, and that a bad cursor is rejected.
 - Check permissions on every endpoint, and deny any path that has no explicit rule.
 - Make a repeated robot report or heartbeat safe to process twice.
 - Give each request an id, and write it to the logs and to error responses.
@@ -152,6 +160,10 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not put `@Validated` on a controller class, because Spring validates controller parameters itself.
 - Do not change or remove a field in `v1` in a way that breaks a client. Add `/api/v2` for that.
 - Do not take the company of the caller from a request parameter or body.
+- Do not page with an offset or a page number.
+- Do not return a whole list, and do not count all records for each page.
+- Do not expose a database id as the cursor, and do not let clients build one.
+- Do not load collections with a join in a paged query.
 - Do not log tokens, request bodies with personal data or other secrets.
 
 ## Validation

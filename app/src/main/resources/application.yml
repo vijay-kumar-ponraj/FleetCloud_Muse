@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/fleet
+    # A restricted role with no password. The database trusts the compose network.
+    username: app_rw
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+        query:
+          fail_on_pagination_over_collection_fetch: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      fail-on-unknown-properties: true
+
+fleet:
+  data-folder: /data
+  owner-datasource:
+    url: jdbc:postgresql://db:5432/fleet
+    username: postgres
+
+logging:
+  pattern:
+    level: "%5p [%X{request_id:-}]"

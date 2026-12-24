@@ -12,3 +12,8 @@ java {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
+
+tasks.withType<JavaCompile>().configureEach {
+    // Spring reads the names of request parameters and path variables from the class files.
+    options.compilerArgs.add("-parameters")
+}

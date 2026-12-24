@@ -1,0 +1,11 @@
+[
+  {"id": "u-admin", "name": "A", "company_id": null, "role": "admin", "scope": null},
+  {"id": "u-am-company", "name": "B", "company_id": null, "role": "account_manager",
+   "scope": {"companies": ["co-1"], "stores": []}},
+  {"id": "u-am-store", "name": "C", "company_id": null, "role": "account_manager",
+   "scope": {"companies": [], "stores": ["st-3"]}},
+  {"id": "u-ca", "name": "D", "company_id": "co-1", "role": "company_admin", "scope": null},
+  {"id": "u-cu", "name": "E", "company_id": "co-1", "role": "company_user",
+   "scope": {"stores": ["st-1", "st-3"]}},
+  {"id": "u-gone", "role": "admin", "active": false}
+]

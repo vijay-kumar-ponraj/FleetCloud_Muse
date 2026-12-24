@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> The build and the Docker setup are in place, but none of the task commands exists yet.
+> Task A is implemented. Tasks B and C are not started.
 
 ## Current status
 
@@ -14,17 +14,18 @@ This repository is a take home exercise for Muse Gr.
 | Shared module `common` | Built and tested |
 | Gradle build | Covers all modules |
 | Command dispatch | Built and tested |
+| Database setup | Task A schema |
 | Docker files | Built and tried from a clean clone |
-| Task A, permissions | Not started |
+| Task A, permissions | Commands, schema and HTTP API done |
 | Task B, fleet health | Not started |
 | Task C, releases | Not started |
 
-The next step is task A.
+The next step is task B.
 
 ## How to run
 
 > [!IMPORTANT]
-> The service builds and starts, but none of the task commands is implemented yet. Each one currently prints a message that the command is unknown.
+> Only the task A commands are implemented. The task B and task C commands print a message that the command is unknown.
 
 ### Prerequisites
 
@@ -62,7 +63,7 @@ This builds the image and starts the database and the application in the foregro
 docker compose up --build -d
 ```
 
-The API listens on port 8080 of your own machine only. It has no endpoints yet, and the application does not connect to the database yet.
+The API listens on port 8080 of your own machine only.
 
 ### Check the services
 
@@ -98,6 +99,25 @@ docker compose run --rm app a visible <user_id> robot
 ```
 
 The first command prints `allow` or `deny`. The second prints the ids of the robots that the user can see, sorted, with one on each line.
+
+Both commands first replace the permission data in the database with the contents of `data/data-a`. Changes made through the API are therefore lost when you run either command.
+
+### Try the HTTP API
+
+Start the services, then run any task A command once, so that the database holds the data. Ask for a token with a user id from your data, and send it with each request. This login exists for local use only.
+
+```bash
+curl -s -X POST http://localhost:8080/dev/login -H 'Content-Type: application/json' -d '{"user_id": "<user_id>"}'
+curl -s http://localhost:8080/api/v1/robots -H 'Authorization: Bearer <token>'
+```
+
+Lists return one page at a time. To read the next page, send the `next_cursor` value of the response back as the `cursor` parameter, until it is null.
+
+```bash
+curl -s 'http://localhost:8080/api/v1/robots?limit=10&cursor=<next_cursor>' -H 'Authorization: Bearer <token>'
+```
+
+The endpoints are listed in the [permissions design](a/ARCHITECTURE.md#http-api).
 
 ### Task B command
 

@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.util.Objects;
 import org.hibernate.annotations.Filter;
 
@@ -18,6 +19,9 @@ public class Store {
 
     @Id
     private String id;
+
+    @Version
+    private long version;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = Constants.COMPANY_ID_COLUMN, insertable = false, updatable = false)
@@ -51,6 +55,10 @@ public class Store {
 
     public String getName() {
         return name;
+    }
+
+    public void rename(String newName) {
+        this.name = Objects.requireNonNull(newName, "name");
     }
 
     @Override
