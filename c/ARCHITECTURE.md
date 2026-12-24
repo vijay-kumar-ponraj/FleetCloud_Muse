@@ -1,7 +1,7 @@
 # Task C: Releases
 
 > [!NOTE]
-> Nothing is built yet. This is the planned design. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+> The `diff` and `plan` commands are built. Delivery to robots, the rollout service, its schema and its API are a design only. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
 
 ## Flow on AWS
 
@@ -28,26 +28,44 @@ flowchart LR
 
 ## Difference command
 
-The `diff` command compares the two file lists by path. It prints `add`, `change` or `remove` before each affected path and sorts the lines by path. A file has changed when its sha256 differs.
+The `diff` command compares the file lists of two releases by path. It prints `add`, `change` or `remove` before each affected path and sorts the lines by path. A file has changed when its sha256 differs. A moved file appears as one `remove` and one `add`.
 
 ## Plan command
 
-1. The plan takes the robots that are not yet on the new release, and it orders them so that early waves cover different stores and time zones.
-2. The waves reach 1, 10, 50 and 100 percent of those robots, counted cumulatively.
-3. Each download is estimated at 10 Mbps, which is half of the store uplink, so a full release of 2 GB takes about 27 minutes.
-4. Robots in one store download one at a time, between 22:00 and 07:00 local time, and any remaining work waits for the next night.
-5. The first wave starts at the first moment on or after the given start time when one of its stores is closed.
-6. Each later wave starts at the first such moment after all downloads of the previous wave are due to finish.
+The `plan` command takes a start time in UTC and reads the files in `/data/data-c`. It checks them first, and on bad data it names the file and the problem.
+
+1. The plan rolls out the highest numbered release to every robot that does not have it yet.
+2. Robots are ordered so that the first ones are in as many time zones and stores as possible.
+3. The waves reach 1, 10, 50 and 100 percent of those robots, counted cumulatively and rounded up. An empty wave is left out.
+4. Each download counts only the content that the robot does not hold, at 10 Mbps, which is half of the store uplink. A full release of 2 GB takes about 27 minutes.
+5. Robots in one store download one at a time, between 22:00 and 07:00 local time. A download that does not finish resumes the next night.
+6. The first wave starts at the first moment on or after the start time when one of its stores is closed.
+7. Each later wave starts at the first such moment after all downloads of the previous wave are due to finish.
 
 The output has the following form.
 
 ```json
-{"waves":[{"wave":1,"starts_at":"...Z","robots":["rb-1"]}]}
+{"waves":[{"wave":1,"starts_at":"2026-05-02T13:00:00Z","robots":["rb-1"]}]}
 ```
+
+### Plan decisions
+
+| Decision | Reason | Rejected alternative |
+| --- | --- | --- |
+| The target is the highest numbered release | The command names only a start time | A target argument, which would change the required command |
+| Content that the robot already holds is not downloaded, even under a new path | It saves store bandwidth, and the robot can copy the file | Counting every added path, which sends some content twice |
+| The time zone of the robot gives the local time of its store | The data gives stores no time zone | A time zone for each store, which the data lacks |
+| A wave starts when the previous one is due to finish | The brief asks for start times in advance | Fixed times a day apart, which would slow small rollouts |
+
+### Limits of the plan
+
+- The start times are the earliest possible ones. The rollout service must also wait for the results of the previous wave before it starts the next.
+- A first wave of one robot can never meet the minimum of two failures, so it cannot stop a rollout by itself. At 2,000 robots the first wave has 20.
+- The estimate ignores robots in other waves and other traffic in the store.
 
 ## Schema
 
-The schema belongs in `c/db/schema.sql`.
+The rollout service would keep the following tables. They are not created, because the two commands work in memory.
 
 | Table | Columns |
 | --- | --- |
