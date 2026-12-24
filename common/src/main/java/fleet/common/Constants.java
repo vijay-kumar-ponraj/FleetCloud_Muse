@@ -13,6 +13,13 @@ public final class Constants {
 
     private Constants() {}
 
+    /** An id that a client chooses. It has to fit in a URL path as it is. */
+    public static final String ID_PATTERN = "[A-Za-z0-9][A-Za-z0-9._-]*";
+    /** Text on one line, with at least one character that is not a space. */
+    public static final String LINE_PATTERN = "(?=.*\\S)\\P{Cc}*";
+    /** Any text that the database can store, which leaves out the zero character. */
+    public static final String STORABLE_PATTERN = "[^\\x00]*";
+
     public static final class FleetCloudLogger {
 
         /** Longer values are cut, so that one request cannot fill the log file. */

@@ -52,4 +52,11 @@ class PlanCommandTest {
         assertThat(command.task()).isEqualTo("c");
         assertThat(command.name()).isEqualTo("plan");
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"+1000000000-12-31T23:59:59Z", "+10000-01-01T00:00:00Z", "1969-12-31T23:59:59Z"})
+    void rejectsATimeOutOfRange(String time) {
+        assertThatThrownBy(() -> command.run(List.of(time), new PrintStream(out)))
+                .isInstanceOf(UsageException.class);
+    }
 }

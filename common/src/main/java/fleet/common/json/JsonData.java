@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 public final class JsonData {
 
     private final Path folder;
-    private final JsonMapper mapper = JsonMapper.builder()
+    private final JsonMapper mapper = StrictJson.apply(JsonMapper.builder())
             .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
             .build();
 

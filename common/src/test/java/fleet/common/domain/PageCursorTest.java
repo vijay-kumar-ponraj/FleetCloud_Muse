@@ -46,4 +46,12 @@ class PageCursorTest {
 
         assertThatThrownBy(() -> PageCursor.decode("robots", cursor)).isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    void rejectsACursorThatHidesAControlCharacter() {
+        String cursor = PageCursor.encode("companies", "co\u0000");
+
+        assertThatThrownBy(() -> PageCursor.decode("companies", cursor))
+                .isInstanceOf(InvalidRequestException.class);
+    }
 }

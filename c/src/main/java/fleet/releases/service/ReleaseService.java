@@ -1,5 +1,6 @@
 package fleet.releases.service;
 
+import jakarta.validation.constraints.Max;
 import fleet.common.cli.UsageException;
 import fleet.common.json.CheckedData;
 import fleet.common.json.DataException;
@@ -53,8 +54,8 @@ public class ReleaseService {
     record ReleaseRecord(@NotBlank String release, @NotNull List<@NotNull @Valid FileRecord> files) {}
 
     record FileRecord(
-            @NotBlank String path,
-            @NotNull @PositiveOrZero Long size,
+            @NotBlank @Pattern(regexp = Constants.FILE_PATH) String path,
+            @NotNull @PositiveOrZero @Max(Constants.MAX_FILE_BYTES) Long size,
             @NotNull @Pattern(regexp = Constants.ReleaseService.SHA256) String sha256) {}
 
     private final Path folder;

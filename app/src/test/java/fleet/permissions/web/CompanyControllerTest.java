@@ -22,6 +22,8 @@ import fleet.common.domain.NotFoundException;
 import fleet.permissions.service.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -117,5 +119,27 @@ class CompanyControllerTest {
                                 {"name": ""}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").exists());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"two words", "a/b", "..", "-x"})
+    void rejectsAnIdThatCannotBePartOfAPath(String value) throws Exception {
+        mvc.perform(post("/api/v1/companies").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "%s", "name": "One"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.id").exists());
+        verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"a\\u0000b", "a\\u0007"})
+    void rejectsAControlCharacterInAName(String value) throws Exception {
+        mvc.perform(post("/api/v1/companies").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "co-1", "name": "%s"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
+        verifyNoInteractions(service);
     }
 }
