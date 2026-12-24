@@ -76,7 +76,7 @@ flowchart LR
   app --> db
 ```
 
-With arguments, the `app` container runs one command and exits without a web server. Logs go to standard error, so standard output holds only the answer. Command arguments are not read as Spring settings. Without arguments, the container serves the HTTP API, on the local machine only because the local login is not real.
+With arguments, the `app` container runs one command and exits without a web server. Logs go to a [file](#logging), so standard output holds only the answer. Command arguments are not read as Spring settings. Without arguments, the container serves the HTTP API, on the local machine only because the local login is not real.
 
 The database keeps its files in memory, so each new container runs the current schema files. All data comes from `/data`. A named volume was rejected because an old schema would survive a schema change.
 
