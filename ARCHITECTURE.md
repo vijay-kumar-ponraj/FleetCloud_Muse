@@ -137,6 +137,29 @@ A caller with no companies is matched against a blank id, which no company may h
 
 A list response holds `items` and `next_cursor`, which is null on the last page.
 
+## Logging
+
+Every log line goes to `logs/application-logs.txt`, and errors also go to standard error. In Compose the file sits in the `logs` volume. Command answers and error messages do not change.
+
+A line of the application reads `[PREFIX] message | name="value"`, with the request id and the caller in front. `FleetCloudLoggerStore` in `common` lists every line.
+
+| Prefix | Covers |
+| --- | --- |
+| `HTTP.REQUEST` | One line for each request, with method, path, status and duration |
+| `AUTH.`, `ACCESS.` | Local logins and refused requests |
+| `REQUEST.` | Why a request was rejected or failed |
+| `COMPANY.`, `STORE.`, `ROBOT.`, `USER.` | Changes and robot reports |
+| `RELEASE.`, `ROLLOUT.` | Releases and the life of a rollout |
+| `DATA.`, `COMMAND.` | Data loading and commands |
+
+| Decision | Reason | Rejected alternative |
+| --- | --- | --- |
+| A change is logged after its commit | A change that is rolled back was not made | Logging inside the transaction |
+| Values are quoted and kept on one line | A client cannot forge a line | Writing values as they arrive |
+| A volume holds the file | The application user can write to it on every system | A folder of the host, which that user may not be able to write to |
+
+The file is not rotated. On AWS the lines would go to standard error and from there to CloudWatch, which handles retention and counts by prefix.
+
 ## Assumptions and open questions
 
 - The task schemas share one database. The task A script creates the given tables, and the task B script adds to them.

@@ -131,4 +131,15 @@ class StoreServiceTest {
             return null;
         });
     }
+
+    @Test
+    void logsEachChange() {
+        try (fleet.common.logging.CapturedLogs logs = new fleet.common.logging.CapturedLogs()) {
+            as(People.companyAdmin(), () -> service.create(new CreateStoreRequest("st-9", "co-1", "New")));
+            as(People.companyAdmin(), () -> service.rename("st-1", new RenameRequest("x")));
+            delete(People.companyAdmin(), "st-1");
+
+            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly("[STORE.CREATED]", "[STORE.RENAMED]", "[STORE.DELETED]");
+        }
+    }
 }

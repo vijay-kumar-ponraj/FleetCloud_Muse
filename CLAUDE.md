@@ -288,11 +288,27 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Download only between 22:00 and 07:00 store local time.
 - Stop a rollout when more than 5 percent of a wave and at least 2 robots fail.
 
+## Logging
+
+### Do
+
+- Log through `FleetCloudLoggerStore`, and add a constant there for a new event.
+- Give each constant a unique prefix of the form `AREA.EVENT`, and never change a prefix, because searches and counts depend on it.
+- Put values in the parameter map, not in the message.
+- Use `logAfterCommit` for a change made inside a transaction.
+
+### Do not
+
+- Do not create a logger in another class.
+- Do not log tokens, request bodies, query strings or names of people.
+- Do not change a message that a client or a command user receives in order to log it.
+
 ## Command line
 
 ### Do
 
-- Write only the answer to standard output, and write logs to standard error.
+- Write only the answer to standard output, and keep complaints about a command on standard error.
+- Write logs to `logs/application-logs.txt`, and send errors to standard error too.
 - Exit after the command without starting a web server.
 - Sort output so that the same input always gives the same result.
 

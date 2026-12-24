@@ -28,6 +28,9 @@ public final class Constants {
 
         public static final String LOG_KEY = "request_id";
         public static final String HEADER = "X-Request-Id";
+        public static final String USER_LOG_KEY = "user_id";
+        /** Carries the caller from the security filters back to this one, for the request line. */
+        public static final String USER_ATTRIBUTE = "fleet.user_id";
 
         private RequestIdFilter() {}
     }
