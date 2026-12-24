@@ -91,4 +91,12 @@ class CommandDispatcherTest {
             }
         };
     }
+
+    @Test
+    void saysThatThereAreNoCommandsWhenNoneExist() {
+        int status = run(List.of(), "a", "check");
+
+        assertThat(status).isEqualTo(2);
+        assertThat(text(err)).contains("none yet");
+    }
 }

@@ -1,5 +1,7 @@
 package fleet.permissions.service;
 
+import static org.mockito.ArgumentMatchers.eq;
+import fleet.common.domain.Action;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -98,5 +100,32 @@ class CompanyServiceTest {
 
     private <T> T as(Principal person, java.util.function.Supplier<T> work) {
         return context.callAs(person, work::get);
+    }
+
+    @Test
+    void returnsAReadableCompany() {
+        when(companies.findById("co-1")).thenReturn(Optional.of(new Company("co-1", "One")));
+
+        assertThat(as(People.companyAdmin(), () -> service.get("co-1")).name()).isEqualTo("One");
+    }
+
+    @Test
+    void forbidsARoleWithoutWriteAccessToRename() {
+        when(companies.findById("co-1")).thenReturn(Optional.of(new Company("co-1", "One")));
+
+        // The inactive person reads nothing, so the record is reported as missing before any write check.
+        assertThatThrownBy(() -> as(People.inactiveAdmin(), () -> service.rename("co-1", new RenameRequest("x"))))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void refusesToRenameWhenThePolicyAllowsOnlyReading() {
+        AuthzPolicy readOnly = mock(AuthzPolicy.class);
+        when(readOnly.allows(any(), eq(Action.READ), any())).thenReturn(true);
+        CompanyService service = new CompanyService(companies, entityManager, readOnly, context);
+        when(companies.findById("co-1")).thenReturn(Optional.of(new Company("co-1", "One")));
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.rename("co-1", new RenameRequest("x"))))
+                .isInstanceOf(ForbiddenException.class);
     }
 }

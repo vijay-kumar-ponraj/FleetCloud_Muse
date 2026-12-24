@@ -38,4 +38,16 @@ class VisibleCommandTest {
         assertThatThrownBy(() -> command.run(List.of("u-1", "store"), new PrintStream(out)))
                 .isInstanceOf(UsageException.class);
     }
+
+    @Test
+    void rejectsAMissingType() {
+        assertThatThrownBy(() -> command.run(List.of("u-1"), new PrintStream(out)))
+                .isInstanceOf(UsageException.class);
+    }
+
+    @Test
+    void isTheVisibleCommandOfTaskA() {
+        assertThat(command.task()).isEqualTo("a");
+        assertThat(command.name()).isEqualTo("visible");
+    }
 }

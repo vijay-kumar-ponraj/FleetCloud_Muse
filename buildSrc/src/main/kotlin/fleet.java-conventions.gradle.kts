@@ -1,6 +1,12 @@
 // The settings that every module shares.
 plugins {
     `java-library`
+    jacoco
+}
+
+jacoco {
+    // The first version that reads Java 25 classes fully.
+    toolVersion = "0.8.14"
 }
 
 java {

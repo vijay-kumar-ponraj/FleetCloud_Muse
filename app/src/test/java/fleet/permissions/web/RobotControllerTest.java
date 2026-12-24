@@ -71,4 +71,16 @@ class RobotControllerTest {
     void answersNoContentAfterADelete() throws Exception {
         mvc.perform(delete("/api/v1/robots/rb-1")).andExpect(status().isNoContent());
     }
+
+    @Test
+    void returnsAndUpdatesARobot() throws Exception {
+        when(service.get("rb-1")).thenReturn(new RobotResponse("rb-1", "co-1", "st-1", "s-1"));
+        when(service.update(any(), any())).thenReturn(new RobotResponse("rb-1", "co-1", "st-1", "s-2"));
+
+        mvc.perform(get("/api/v1/robots/rb-1")).andExpect(jsonPath("$.store_id").value("st-1"));
+        mvc.perform(patch("/api/v1/robots/rb-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"serial": "s-2"}"""))
+                .andExpect(jsonPath("$.serial").value("s-2"));
+    }
 }

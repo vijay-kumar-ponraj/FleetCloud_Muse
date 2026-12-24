@@ -97,4 +97,25 @@ class CompanyControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON));
     }
+
+    @Test
+    void returnsAndRenamesACompany() throws Exception {
+        when(service.get("co-1")).thenReturn(new CompanyResponse("co-1", "One"));
+        when(service.rename(any(), any())).thenReturn(new CompanyResponse("co-1", "Uno"));
+
+        mvc.perform(get("/api/v1/companies/co-1")).andExpect(jsonPath("$.name").value("One"));
+        mvc.perform(patch("/api/v1/companies/co-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"name": "Uno"}"""))
+                .andExpect(jsonPath("$.name").value("Uno"));
+    }
+
+    @Test
+    void namesAnInvalidBodyFieldOnAPathWithAConstraint() throws Exception {
+        mvc.perform(patch("/api/v1/companies/co-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"name": ""}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
+    }
 }
