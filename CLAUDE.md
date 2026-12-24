@@ -65,6 +65,8 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 - Use records for immutable values and data transfer objects.
 - Use sealed types, enums and exhaustive switch expressions for fixed sets of cases.
+- Use streams for declarative work such as filtering, mapping, grouping and collecting, when the steps inside have no side effects.
+- Use a loop when a step has a side effect, when it can throw a checked exception or when the loop is easier to read.
 - Use `Instant` for points in time, and use `LocalDateTime` with a `ZoneId` for store local time.
 - Inject a `Clock` wherever the current time matters.
 - Close resources with try-with-resources.
@@ -74,10 +76,28 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 - Do not use preview or incubator features.
 - Do not use `Optional` for fields or parameters.
+- Do not use parallel streams, including `parallelStream()` and `parallel()`.
+- Do not change a variable, a collection or other state from inside a stream step.
+- Do not use `forEach` or `peek` in a stream to do work that changes state.
 - Do not catch `Exception` or `Throwable` broadly, and never swallow an exception.
 - Do not call `Instant.now()` or `LocalDateTime.now()` without a clock.
 - Do not use `java.util.Date` or `Calendar`.
 - Do not keep mutable static state.
+
+## Constants
+
+### Do
+
+- Declare the constants of a module in one `Constants` class in the root package of that module, such as `fleet.common.Constants`.
+- Group the constants of a class in a static nested class of `Constants` with the same name as that class, such as `Constants.TenantFilter`.
+- Put a constant that several classes share at the top level of `Constants`.
+- Make a literal a constant when it repeats or must match another value.
+
+### Do not
+
+- Do not declare `static final` constants in other classes. Loggers and test fixtures are the exception.
+- Do not add an interface that only holds constants.
+- Do not make a constant of a value that can change between environments. Use a `@ConfigurationProperties` record.
 
 ## Spring Boot 4
 

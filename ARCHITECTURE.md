@@ -1,7 +1,7 @@
 # Fleet cloud architecture
 
 > [!NOTE]
-> Nothing is built yet. This document describes a design, and none of it has been run or tested.
+> This document describes the design. Only the shared `common` module is built so far.
 
 ## Table of contents
 
@@ -173,6 +173,12 @@ PostgreSQL is the database that the target environment already uses, through Aur
 Two layers protect tenant data. A Hibernate filter limits entity queries to the companies that the caller may access. PostgreSQL row-level security enforces the same company boundary inside the database, so a missed filter or a native query still cannot cross it. The exact rules, such as which stores a person may see, stay in the application.
 
 Using only the Hibernate filter was rejected because one mistake in the code would expose another customer. A separate schema for each company was rejected because staff work across companies and 300 schemas would make migrations slow. The [permissions design](a/ARCHITECTURE.md) has the details.
+
+The filter is defined on the shared entities, and it also applies to lookups by id. Each robot row carries the company of its store, so the company rule needs no join. Deriving the company through the store on every query was rejected because it makes each tenant rule more complex. A caller with no companies is matched against a blank id, which no company may have, so that caller sees nothing.
+
+### Data file format
+
+Field names in the data files are read in snake case, as in the required output, and unknown fields are ignored. Rejecting unknown fields was not chosen because an extra field in the data should not stop a command.
 
 ### Permission cache of 30 seconds
 
