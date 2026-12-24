@@ -17,6 +17,7 @@ RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon :app:dependenc
 COPY common/src common/src
 COPY a/src a/src
 COPY b/src b/src
+COPY c/src c/src
 COPY app/src app/src
 # Add the source folder of a task module here when it gets sources.
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --build-cache :app:bootJar

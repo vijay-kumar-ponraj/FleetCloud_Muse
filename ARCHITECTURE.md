@@ -118,7 +118,6 @@ The API port is published only on the local machine, because the local API has n
 │   ├── db/          schema for task B
 │   └── ARCHITECTURE.md
 ├── c/               module releases
-│   ├── db/          schema for task C
 │   └── ARCHITECTURE.md
 ├── app/             module app
 ├── ARCHITECTURE.md

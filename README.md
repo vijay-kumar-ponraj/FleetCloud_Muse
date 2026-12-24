@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> Task A is implemented. Task B has its replay command and schema. Task C is not started.
+> Task A is implemented. Task B has its replay command and schema. Task C has its two commands and a design.
 
 ## Current status
 
@@ -18,14 +18,11 @@ This repository is a take home exercise for Muse Gr.
 | Docker files | Built and tried from a clean clone |
 | Task A, permissions | Commands, schema and HTTP API done |
 | Task B, fleet health | Replay command, schema and design done. The live service is not built |
-| Task C, releases | Not started |
+| Task C, releases | `diff`, `plan` and design done. The rollout service is not built |
 
 The next step for task B is the live service: heartbeat intake, the offline detector, alert sending and the status API.
 
 ## How to run
-
-> [!IMPORTANT]
-> The task C commands are not implemented. They print a message that the command is unknown.
 
 ### Prerequisites
 
@@ -134,7 +131,7 @@ docker compose run --rm app c diff <old> <new>
 docker compose run --rm app c plan <start time, UTC>
 ```
 
-The first command prints the files to add, change and remove. The second prints the rollout waves and their start times.
+The first command prints the files to add, change and remove, such as `c diff r-41 r-42`. The second prints the rollout waves and their start times as one line of JSON. The start time is in UTC, such as `2026-05-02T12:00:00Z`. The [releases design](c/ARCHITECTURE.md#plan-command) lists the rules of the plan. Both commands check the data files first, and on bad data print the problem to standard error and exit with status 1.
 
 ### Stop and clean up
 

@@ -46,7 +46,7 @@ class RolloutPlannerTest {
                 robot("rb-3", "st-2", "UTC", 1),
                 robot("rb-4", "st-3", "Asia/Tokyo", 1));
 
-        // One, one, none and two robots at 1, 10, 50 and 100 percent of four.
+        // Of four robots, the waves reach one, one, two and four.
         assertThat(planner.plan(robots, NOON)).extracting(Wave::robots)
                 .containsExactly(List.of("rb-1"), List.of("rb-4"), List.of("rb-2", "rb-3"));
     }
@@ -67,9 +67,9 @@ class RolloutPlannerTest {
                 .mapToObj(number -> robot("rb-" + number, "st-1", "UTC", 120))
                 .toList();
 
-        // The third wave holds two robots of two hours each, after one robot in each wave before it.
+        // The waves hold one, two and three robots, and each download takes two hours.
         assertThat(planner.plan(robots, NOON)).extracting(Wave::startsAt)
-                .containsExactly(NIGHT, NIGHT.plus(Duration.ofHours(2)), NIGHT.plus(Duration.ofHours(8)));
+                .containsExactly(NIGHT, NIGHT.plus(Duration.ofHours(2)), NIGHT.plus(Duration.ofHours(6)));
     }
 
     private static PlannedRobot robot(String id, String store, String zone, long minutes) {

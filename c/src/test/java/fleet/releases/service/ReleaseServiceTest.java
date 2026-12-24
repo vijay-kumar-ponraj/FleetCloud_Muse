@@ -66,6 +66,13 @@ class ReleaseServiceTest {
     }
 
     @Test
+    void ranksAReleaseWithoutANumberBelowTheNumberedOnes() throws IOException {
+        write("data-c/releases/base.json", OLD.replace("\"r-9\"", "\"base\""));
+
+        assertThat(service().plan(NOON)).extracting(Wave::robots).containsExactly(List.of("rb-1"));
+    }
+
+    @Test
     void estimatesEachDownloadAtTenMegabitsASecond() throws IOException {
         write("data-c/robots.json", ROBOTS.replace("\"r-10\"}", "\"r-9\"}"));
 
