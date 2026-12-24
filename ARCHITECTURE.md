@@ -1,7 +1,7 @@
 # Fleet cloud architecture
 
 > [!NOTE]
-> This document describes the design. Only the shared `common` module is built so far.
+> This document describes the design. So far only the shared module, the build and the command dispatch exist.
 
 ## Table of contents
 
@@ -100,7 +100,7 @@ flowchart LR
   app --> db
 ```
 
-With arguments, the `app` container runs one command, prints the answer and exits without starting a web server. Without arguments, it serves the HTTP API. In command mode the startup banner is off and logs go to standard error, so standard output holds only the answer.
+With arguments, the `app` container runs one command, prints the answer and exits without starting a web server. Without arguments, it serves the HTTP API. In command mode the startup banner is off and logs go to standard error, so standard output holds only the answer. A command exits with status 0 on success and 2 for an unknown command or wrong arguments. The command arguments are not read as Spring settings, so they cannot change the configuration.
 
 ## Folders and modules
 
