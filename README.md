@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> Only the shared `common` module is built. No command runs yet, and there is no Docker setup.
+> The build is in place and the application starts, but none of the task commands exists yet. There is no Docker setup.
 
 ## Current status
 
@@ -12,23 +12,33 @@ This repository is a take home exercise for Muse Gr.
 | Design | Written |
 | Folder skeleton | Created |
 | Shared module `common` | Built and tested |
-| Gradle build | Covers `common` only |
+| Gradle build | Covers all modules |
+| Command dispatch | Built and tested |
 | Docker files | Not started |
 | Task A, permissions | Not started |
 | Task B, fleet health | Not started |
 | Task C, releases | Not started |
 
-The next step is task A, together with the compose services and the command dispatch.
+The next step is the Docker build and the compose services, followed by task A.
 
 ## How to run
 
 > [!IMPORTANT]
-> Only the test command works today. The other steps are planned.
+> The build and test commands work today. The Docker and task commands are planned.
 
 ### Prerequisites
 
 - You need Docker with Docker Compose version 2 to run the project.
 - You also need JDK 25 to run the tests outside Docker.
+
+### Building without Docker
+
+```bash
+./gradlew build
+java -jar app/build/libs/app.jar
+```
+
+The second command starts the server on port 8080. It needs JDK 25. With a task and a command as arguments, it runs that command and exits. No command exists yet, so any arguments give a list of the available commands and exit status 2.
 
 ### Mounting the data
 
