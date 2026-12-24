@@ -71,7 +71,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Inject a `Clock` wherever the current time matters.
 - Close resources with try-with-resources.
 - Return an empty collection or an `Optional` instead of `null`.
-- Put the constant on the left side of `equals`, such as `"robot".equals(type)`, so that a `null` value cannot cause a `NullPointerException`.
+- Put the constant on the left side of a comparison, such as `"robot".equals(type)` or `Role.ADMIN == role`, so that a `null` value cannot cause a `NullPointerException` in `equals`, and every comparison reads the same way.
 
 ### Do not
 
@@ -84,7 +84,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not call `Instant.now()` or `LocalDateTime.now()` without a clock.
 - Do not use `java.util.Date` or `Calendar`.
 - Do not keep mutable static state.
-- Do not call `equals` on a variable with a constant or a literal as the argument, such as `type.equals("robot")`.
+- Do not put a constant, an enum value or a literal on the right side of `equals`, `==` or `!=`, such as `type.equals("robot")`. A check for `null`, such as `value == null`, is the exception.
 
 ## Constants
 

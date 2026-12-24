@@ -39,7 +39,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case CONFLICT -> HttpStatus.CONFLICT;
             case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
-        if (e.kind() == ErrorKind.INTERNAL) {
+        if (ErrorKind.INTERNAL == e.kind()) {
             LOG.error("Internal failure", e);
             return problem(status, Constants.ApiExceptionHandler.UNEXPECTED);
         }

@@ -11,7 +11,7 @@ public enum Role {
     COMPANY_USER;
 
     public boolean isStaff() {
-        return this == ADMIN || this == ACCOUNT_MANAGER;
+        return ADMIN == this || ACCOUNT_MANAGER == this;
     }
 
     /** The form used in data files, the database and the API. */

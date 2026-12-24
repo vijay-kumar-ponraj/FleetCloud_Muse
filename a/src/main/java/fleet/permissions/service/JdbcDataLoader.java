@@ -125,11 +125,11 @@ public class JdbcDataLoader implements DataLoader {
                 user.id(), role.name(), role.isStaff() ? null : user.companyId(), user.active());
         for (String storeId : user.scope().stores()) {
             StoreRecord store = stores.get(storeId);
-            if (store != null && role == Role.ACCOUNT_MANAGER) {
+            if (store != null && Role.ACCOUNT_MANAGER == role) {
                 jdbc.update(
                         "INSERT INTO am_stores (user_id, company_id, store_id) VALUES (?, ?, ?)",
                         user.id(), store.companyId(), storeId);
-            } else if (store != null && role == Role.COMPANY_USER && store.companyId().equals(user.companyId())) {
+            } else if (store != null && Role.COMPANY_USER == role && store.companyId().equals(user.companyId())) {
                 jdbc.update(
                         "INSERT INTO user_stores (user_id, company_id, store_id) VALUES (?, ?, ?)",
                         user.id(), store.companyId(), storeId);
@@ -138,7 +138,7 @@ public class JdbcDataLoader implements DataLoader {
             }
         }
         for (String companyId : user.scope().companies()) {
-            if (role == Role.ACCOUNT_MANAGER
+            if (Role.ACCOUNT_MANAGER == role
                     && org.companies().stream().anyMatch(company -> company.id().equals(companyId))) {
                 jdbc.update(
                         "INSERT INTO am_companies (user_id, company_id) VALUES (?, ?)", user.id(), companyId);

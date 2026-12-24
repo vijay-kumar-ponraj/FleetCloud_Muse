@@ -32,7 +32,7 @@ public class VisibleCommand implements Command {
 
     @Override
     public void run(List<String> arguments, PrintStream out) {
-        if (arguments.size() != 2 || !"robot".equals(arguments.get(1))) {
+        if (2 != arguments.size() || !"robot".equals(arguments.get(1))) {
             throw new UsageException("Usage: a visible <user_id> robot");
         }
         loader.load();

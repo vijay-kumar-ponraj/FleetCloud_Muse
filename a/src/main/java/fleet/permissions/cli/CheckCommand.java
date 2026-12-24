@@ -37,7 +37,7 @@ public class CheckCommand implements Command {
 
     @Override
     public void run(List<String> arguments, PrintStream out) {
-        if (arguments.size() != 4 || arguments.get(3).isBlank()) {
+        if (4 != arguments.size() || arguments.get(3).isBlank()) {
             throw new UsageException(Constants.CheckCommand.USAGE);
         }
         Action action = parse(Action.class, arguments.get(1));
