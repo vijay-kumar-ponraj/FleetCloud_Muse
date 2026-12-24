@@ -73,11 +73,24 @@ curl -s 'http://localhost:8080/api/v1/robots?limit=10' -H 'Authorization: Bearer
 
 For the next page, send `next_cursor` back as the `cursor` parameter until it is null. See the [permission endpoints](a/ARCHITECTURE.md#http-api) and the [rollout endpoints](c/ARCHITECTURE.md#http-api), which need an admin token. A rollout refuses a download with status 409 while the store is open.
 
+### Logs
+
+Logs are written to a file in the `logs` volume, not to the console. Errors appear in both.
+
+```bash
+docker compose exec app tail -f logs/application-logs.txt
+docker compose exec app grep 'ROLLOUT\.' logs/application-logs.txt
+```
+
+The `exec` commands need the server to be running. See the [log prefixes](ARCHITECTURE.md#logging).
+
 ### Stop
 
 ```bash
 docker compose down
 ```
+
+Add `-v` to remove the log file too.
 
 ## Test
 

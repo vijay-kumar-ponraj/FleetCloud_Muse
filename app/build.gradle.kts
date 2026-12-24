@@ -26,6 +26,11 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+tasks.test {
+    // Keeps the log file of a test run out of the source folders.
+    systemProperty("LOG_FILE", layout.buildDirectory.file("application-logs.txt").get().asFile.path)
+}
+
 tasks.bootJar {
     archiveFileName = "app.jar"
 }

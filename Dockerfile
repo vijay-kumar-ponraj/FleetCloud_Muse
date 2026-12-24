@@ -27,6 +27,8 @@ RUN java -Djarmode=tools -jar app/build/libs/app.jar extract --layers --destinat
 FROM eclipse-temurin:25.0.5.1_2-jre-noble
 RUN useradd --system --uid 10001 --no-create-home fleet
 WORKDIR /app
+# The log file is written here. A new volume takes over this owner.
+RUN mkdir logs && chown fleet logs
 # Ordered from the least to the most often changed. A code change replaces only the last layer.
 COPY --from=build /layers/dependencies/ ./
 COPY --from=build /layers/spring-boot-loader/ ./

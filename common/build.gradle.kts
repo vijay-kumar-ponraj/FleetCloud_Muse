@@ -7,9 +7,11 @@ dependencies {
     api(platform(libs.spring.boot.bom))
     api(libs.jakarta.persistence.api)
     api(libs.jakarta.validation.api)
+    api(libs.slf4j.api)
 
     implementation(libs.hibernate.core)
     implementation(libs.jackson.databind)
+    implementation(libs.spring.tx)
 
     testFixturesImplementation(platform(libs.spring.boot.bom))
     testFixturesImplementation(libs.logback.classic)

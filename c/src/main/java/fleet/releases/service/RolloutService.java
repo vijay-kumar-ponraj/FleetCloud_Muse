@@ -1,5 +1,7 @@
 package fleet.releases.service;
 
+import java.util.Objects;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Caller;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -102,6 +104,10 @@ public class RolloutService {
                         new MemberId(rollout.getId(), robotId), byRobot.get(robotId).companyId(), wave.wave()));
             }
         }
+        FleetCloudLoggerStore.ROLLOUT_STARTED.logAfterCommit(Map.of(
+                "rollout_id", String.valueOf(rollout.getId()),
+                "release_id", request.releaseId(),
+                "robots", String.valueOf(candidates.size())));
         return response(rollout);
     }
 
@@ -115,6 +121,9 @@ public class RolloutService {
         Rollout rollout = visible(rollouts.findForUpdate(id).orElse(null));
         if (RolloutStatus.COMPLETED == rollout.getStatus()) {
             throw new ConflictException(Constants.RolloutService.ALREADY_COMPLETED);
+        }
+        if (RolloutStatus.RUNNING == rollout.getStatus()) {
+            FleetCloudLoggerStore.ROLLOUT_STOPPED.logAfterCommit(Map.of("rollout_id", String.valueOf(id)));
         }
         rollout.stop();
         return response(rollout);
@@ -182,6 +191,12 @@ public class RolloutService {
             requireTurn(rollout, member);
         }
         member.finish(outcome, result.error());
+        Map<String, String> report = Map.of(
+                "rollout_id", String.valueOf(id),
+                "robot_id", robotId,
+                "error", Objects.requireNonNullElse(result.error(), ""));
+        (result.succeeded() ? FleetCloudLoggerStore.ROBOT_SUCCEEDED : FleetCloudLoggerStore.ROBOT_FAILED)
+                .logAfterCommit(report);
         if (result.succeeded()) {
             states.findById(robotId)
                     .ifPresent(state -> state.change(state.getTimeZone(), rollout.getReleaseId()));
@@ -195,10 +210,18 @@ public class RolloutService {
     private void settle(Rollout rollout, int wave) {
         List<WaveCount> counts = members.countByWave(rollout.getId());
         long size = counts.stream().filter(count -> wave == count.wave()).mapToLong(WaveCount::robots).sum();
-        if (StopRule.stops(count(counts, wave, RobotStatus.FAILED), size)) {
+        long failed = count(counts, wave, RobotStatus.FAILED);
+        if (StopRule.stops(failed, size)) {
             rollout.stop();
+            FleetCloudLoggerStore.ROLLOUT_STOPPED_ON_FAILURES.logAfterCommit(Map.of(
+                    "rollout_id", String.valueOf(rollout.getId()),
+                    "wave", String.valueOf(wave),
+                    "failed", String.valueOf(failed),
+                    "wave_size", String.valueOf(size)));
         } else if (counts.stream().noneMatch(count -> RobotStatus.PENDING == count.status())) {
             rollout.complete();
+            FleetCloudLoggerStore.ROLLOUT_COMPLETED.logAfterCommit(
+                    Map.of("rollout_id", String.valueOf(rollout.getId())));
         }
     }
 

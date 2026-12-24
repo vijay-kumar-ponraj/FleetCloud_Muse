@@ -28,6 +28,7 @@ docs/private/
 .claude/
 build/
 .gradle/
+logs/
 
 # The Gradle wrapper is committed, so keep its jar.
 !gradle/wrapper/gradle-wrapper.jar

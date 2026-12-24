@@ -1,5 +1,7 @@
 package fleet.permissions.service;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Action;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -83,6 +85,7 @@ public class UserService {
         UserAccount user = new UserAccount(request.id(), role, request.companyId(), true);
         entityManager.persist(user);
         principals.forget(user.getId());
+        FleetCloudLoggerStore.USER_CREATED.logAfterCommit(Map.of("target_user_id", user.getId(), "role", user.getRole().text()));
         return response(user);
     }
 
@@ -97,6 +100,10 @@ public class UserService {
             user.setActive(request.active());
         }
         principals.forget(id);
+        FleetCloudLoggerStore.USER_UPDATED.logAfterCommit(Map.of(
+                "target_user_id", id,
+                "role", user.getRole().text(),
+                "active", String.valueOf(user.isActive())));
         return response(user);
     }
 
@@ -124,6 +131,7 @@ public class UserService {
             case ADMIN, COMPANY_ADMIN -> throw new InvalidRequestException("This role has no assignments");
         }
         principals.forget(id);
+        FleetCloudLoggerStore.USER_ASSIGNED.logAfterCommit(Map.of("target_user_id", id));
     }
 
     private void changeRole(UserAccount user, Role role) {

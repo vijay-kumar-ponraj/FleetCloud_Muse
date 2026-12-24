@@ -1,5 +1,7 @@
 package fleet.permissions.service;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Action;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -57,6 +59,7 @@ public class CompanyService {
         }
         Company company = new Company(request.id(), request.name());
         entityManager.persist(company);
+        FleetCloudLoggerStore.COMPANY_CREATED.logAfterCommit(Map.of("company_id", company.getId()));
         return response(company);
     }
 
@@ -67,6 +70,7 @@ public class CompanyService {
             throw new ForbiddenException(Constants.NOT_ALLOWED);
         }
         company.rename(request.name());
+        FleetCloudLoggerStore.COMPANY_RENAMED.logAfterCommit(Map.of("company_id", id));
         return response(company);
     }
 

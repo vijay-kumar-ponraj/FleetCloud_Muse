@@ -1,5 +1,7 @@
 package fleet.permissions.service;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Action;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -65,6 +67,7 @@ public class StoreService {
         }
         Store store = new Store(request.id(), company, request.name());
         entityManager.persist(store);
+        FleetCloudLoggerStore.STORE_CREATED.logAfterCommit(Map.of("store_id", store.getId(), "company_id", company.getId()));
         return response(store);
     }
 
@@ -73,6 +76,7 @@ public class StoreService {
         Store store = readable(id);
         requireWrite(target(store));
         store.rename(request.name());
+        FleetCloudLoggerStore.STORE_RENAMED.logAfterCommit(Map.of("store_id", id));
         return response(store);
     }
 
@@ -81,6 +85,7 @@ public class StoreService {
         Store store = readable(id);
         requireWrite(target(store));
         stores.delete(store);
+        FleetCloudLoggerStore.STORE_DELETED.logAfterCommit(Map.of("store_id", id));
     }
 
     private Store readable(String id) {

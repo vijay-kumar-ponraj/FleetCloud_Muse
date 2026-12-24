@@ -1,5 +1,6 @@
 package fleet.app;
 
+import org.slf4j.MDC;
 import fleet.permissions.domain.Principal;
 import fleet.permissions.service.PrincipalService;
 import fleet.permissions.service.TenantContext;
@@ -34,6 +35,7 @@ class PrincipalFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
+        request.setAttribute(Constants.RequestIdFilter.USER_ATTRIBUTE, token.getName());
         // The token only says who the caller is. Role and active flag come from the database.
         Optional<Principal> person = principals.find(token.getName()).filter(Principal::active);
         if (person.isEmpty()) {
@@ -41,7 +43,8 @@ class PrincipalFilter extends OncePerRequestFilter {
             return;
         }
         context.<Void, ServletException>callAs(person.get(), () -> {
-            try {
+            try (MDC.MDCCloseable ignored = MDC.putCloseable(
+                    Constants.RequestIdFilter.USER_LOG_KEY, token.getName())) {
                 chain.doFilter(request, response);
             } catch (IOException e) {
                 throw new ServletException(e);

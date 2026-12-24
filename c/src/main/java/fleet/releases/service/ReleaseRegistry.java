@@ -1,5 +1,7 @@
 package fleet.releases.service;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Caller;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -49,6 +51,7 @@ public class ReleaseRegistry {
             throw new InvalidRequestException(Constants.ReleaseRegistry.REPEATED_PATH);
         }
         entityManager.persist(new Release(request.id(), request.files().size()));
+        FleetCloudLoggerStore.RELEASE_CREATED.logAfterCommit(Map.of("release_id", request.id(), "files", String.valueOf(request.files().size())));
         int pending = 0;
         for (FileRequest file : request.files()) {
             entityManager.persist(
@@ -75,6 +78,7 @@ public class ReleaseRegistry {
         if (!caller.isAdmin() || robot == null || !releases.existsById(request.releaseId())) {
             throw new NotFoundException(Constants.NO_SUCH_RECORD);
         }
+        FleetCloudLoggerStore.RELEASE_STATE_SET.logAfterCommit(Map.of("robot_id", robotId, "release_id", request.releaseId()));
         states.findById(robotId)
                 .ifPresentOrElse(
                         state -> state.change(request.timeZone(), request.releaseId()),

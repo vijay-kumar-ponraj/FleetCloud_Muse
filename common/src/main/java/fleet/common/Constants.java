@@ -13,6 +13,15 @@ public final class Constants {
 
     private Constants() {}
 
+    public static final class FleetCloudLogger {
+
+        /** Longer values are cut, so that one request cannot fill the log file. */
+        public static final int MAX_VALUE_LENGTH = 500;
+        public static final String CUT = "...";
+
+        private FleetCloudLogger() {}
+    }
+
     public static final class PageCursor {
 
         /** Changes when the content of a cursor changes, so that an old cursor is refused. */

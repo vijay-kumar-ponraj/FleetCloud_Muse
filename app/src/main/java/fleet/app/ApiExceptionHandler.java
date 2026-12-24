@@ -1,11 +1,10 @@
 package fleet.app;
 
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.ErrorKind;
 import fleet.common.domain.FleetCloudException;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -27,8 +26,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
-
     /** Every custom exception of the project arrives here. */
     @ExceptionHandler(FleetCloudException.class)
     ProblemDetail expected(FleetCloudException e) {
@@ -40,21 +37,23 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
         if (ErrorKind.INTERNAL == e.kind()) {
-            LOG.error("Internal failure", e);
+            FleetCloudLoggerStore.REQUEST_FAILED.log(Map.of(), e);
             return problem(status, Constants.ApiExceptionHandler.UNEXPECTED);
         }
+        FleetCloudLoggerStore.REQUEST_REJECTED.log(
+                Map.of("kind", e.kind().name(), "reason", String.valueOf(e.getMessage())));
         return problem(status, e.getMessage());
     }
 
     @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
     ProblemDetail stateConflict(Exception e) {
-        LOG.info("Rejected a change that conflicts with the data", e);
+        FleetCloudLoggerStore.REQUEST_CONFLICT.log(Map.of(), e);
         return problem(HttpStatus.CONFLICT, Constants.ApiExceptionHandler.CONFLICT);
     }
 
     @ExceptionHandler(RuntimeException.class)
     ProblemDetail unexpected(RuntimeException e) {
-        LOG.error("Unexpected failure", e);
+        FleetCloudLoggerStore.REQUEST_FAILED.log(Map.of(), e);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, Constants.ApiExceptionHandler.UNEXPECTED);
     }
 
@@ -84,6 +83,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<Object> invalidFields(
             Exception e, Map<String, String> errors, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        FleetCloudLoggerStore.REQUEST_INVALID.log(
+                Map.of("fields", errors.keySet().stream().sorted().collect(Collectors.joining(","))));
         ProblemDetail body = problem(HttpStatus.BAD_REQUEST, Constants.ApiExceptionHandler.INVALID_FIELDS);
         body.setProperty("errors", errors);
         return handleExceptionInternal(e, body, headers, status, request);
