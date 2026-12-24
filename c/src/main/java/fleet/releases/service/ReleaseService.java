@@ -87,7 +87,7 @@ public class ReleaseService {
                 .map(RobotRecord::release)
                 .filter(release -> !target.equals(release))
                 .distinct()
-                .collect(Collectors.toMap(Function.identity(), release -> downloadTime(files(release), wanted)));
+                .collect(Collectors.toMap(Function.identity(), release -> DownloadTime.of(files(release), wanted)));
         return planner.plan(
                 robots.stream()
                         .filter(robot -> !target.equals(robot.release()))
@@ -95,11 +95,6 @@ public class ReleaseService {
                                 robot.id(), robot.storeId(), robot.timeZone(), downloads.get(robot.release())))
                         .toList(),
                 start);
-    }
-
-    private static Duration downloadTime(List<ReleaseFile> held, List<ReleaseFile> wanted) {
-        long bits = ReleaseDiff.bytesToSend(held, wanted) * Constants.ReleaseService.BITS_PER_BYTE;
-        return Duration.ofSeconds(Math.ceilDiv(bits, Constants.ReleaseService.DOWNLOAD_BITS_PER_SECOND));
     }
 
     private static BigInteger number(String release) {

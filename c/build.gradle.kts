@@ -7,6 +7,8 @@ dependencies {
     api(libs.jakarta.validation.api)
 
     implementation(libs.spring.context)
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot)
     implementation(libs.jackson.databind)
 

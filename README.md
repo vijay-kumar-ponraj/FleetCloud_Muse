@@ -8,7 +8,7 @@ The cloud service for a fleet of robots that photograph shop shelves. It covers 
 | --- | --- | --- |
 | A, permissions | Design, schema, `check`, `visible` and an HTTP API with a local login | AWS setup with Cognito |
 | B, fleet health | Design, schema and `replay` | Live heartbeat intake, detector, alert sending and status API |
-| C, releases | Design, `diff` and `plan` | Delivery to robots, the rollout service and its stop rule |
+| C, releases | Design, `diff`, `plan`, schema and a rollout API with the download window and stop rule | Robot software, file storage, signing and IoT Jobs |
 
 Nothing is deployed to AWS, and no load test has been run.
 
@@ -17,7 +17,7 @@ Nothing is deployed to AWS, and no load test has been run.
 1. Build the live part of task B: heartbeat intake, the detector, alert sending and the status API.
 2. Run load tests for 2,000 API requests a second and 1,000 heartbeats a second.
 3. Describe the AWS resources as code and connect Cognito.
-4. Build the rollout service, which waits for the results of each wave before it starts the next.
+4. Serve release files from S3 and CloudFront with signed manifests, and send jobs through IoT Jobs.
 
 ## Run
 
@@ -71,7 +71,7 @@ curl -s -X POST http://localhost:8080/dev/login -H 'Content-Type: application/js
 curl -s 'http://localhost:8080/api/v1/robots?limit=10' -H 'Authorization: Bearer <token>'
 ```
 
-For the next page, send `next_cursor` back as the `cursor` parameter until it is null. See the [endpoints](a/ARCHITECTURE.md#http-api).
+For the next page, send `next_cursor` back as the `cursor` parameter until it is null. See the [permission endpoints](a/ARCHITECTURE.md#http-api) and the [rollout endpoints](c/ARCHITECTURE.md#http-api), which need an admin token. A rollout refuses a download with status 409 while the store is open.
 
 ### Stop
 

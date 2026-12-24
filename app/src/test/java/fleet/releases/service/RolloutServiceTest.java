@@ -300,6 +300,80 @@ class RolloutServiceTest extends DatabaseTest {
     }
 
     @Test
+    void continuesAFileListAfterItsCursor() {
+        long id = start().id();
+        at(NIGHT);
+        DownloadPage first = asAdmin(() -> rollouts.files(id, "rb-1", null, 1));
+
+        DownloadPage second = asAdmin(() -> rollouts.files(id, "rb-1", first.nextCursor(), 1));
+
+        assertThat(second.items()).extracting(FileResponse::path).containsExactly("c");
+        assertThat(second.nextCursor()).isNull();
+    }
+
+    @Test
+    void stillRecordsAResultAfterTheRolloutStopped() {
+        long id = start().id();
+        asAdmin(() -> rollouts.stop(id));
+
+        assertThat(report(id, "rb-1", true).status()).isEqualTo("SUCCEEDED");
+        assertThat(get(id).status()).isEqualTo("STOPPED");
+    }
+
+    @Test
+    void refusesADownloadToARobotThatHasReported() {
+        long id = start().id();
+        report(id, "rb-1", true);
+        at(NIGHT);
+
+        assertThatThrownBy(() -> files(id, "rb-1"))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("already reported");
+    }
+
+    @Test
+    void doesNotLetAnyoneButAnAdminRegisterARobot() {
+        assertThatThrownBy(() -> as("u-ca", () -> register("rb-1", "UTC", "r-1")))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void readsAPageOfFilesWithAFixedNumberOfQueries() {
+        long id = start().id();
+        at(NIGHT);
+        Statistics statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        assertThat(files(id, "rb-1").items()).hasSize(2);
+
+        // The allowed companies, the rollout, the robot, its release, the current wave, the store queue
+        // and the page.
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(7);
+    }
+
+    @Test
+    void letsOneRobotOfAStoreDownloadAtATime() {
+        // Leaves rb-1 and three more, all in one store, so the waves hold one, one and two robots.
+        owner.update("DELETE FROM robot_releases WHERE robot_id <> 'rb-1'");
+        addRobots(3);
+        long id = start().id();
+        report(id, inWave(id, 1).getFirst(), true);
+        report(id, inWave(id, 2).getFirst(), true);
+        String first = inWave(id, 3).get(0);
+        String second = inWave(id, 3).get(1);
+        at(NIGHT);
+
+        assertThat(files(id, first).items()).hasSize(2);
+        assertThatThrownBy(() -> files(id, second))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining(first);
+
+        report(id, first, false);
+
+        assertThat(files(id, second).items()).hasSize(2);
+    }
+
+    @Test
     void rejectsACursorFromAnotherList() {
         long id = start().id();
 

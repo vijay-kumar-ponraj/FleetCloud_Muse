@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest
 @AutoConfigureMockMvc(addFilters = false)
-@ContextConfiguration(classes = {WebTestApplication.class, ReleaseController.class, ApiExceptionHandler.class})
+@ContextConfiguration(classes = {ReleaseWebTestApplication.class, ReleaseController.class, ApiExceptionHandler.class})
 class ReleaseControllerTest {
 
     private static final String HASH = "a".repeat(64);

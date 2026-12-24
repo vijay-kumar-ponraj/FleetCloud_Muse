@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest
 @AutoConfigureMockMvc(addFilters = false)
-@ContextConfiguration(classes = {WebTestApplication.class, RolloutController.class, ApiExceptionHandler.class})
+@ContextConfiguration(classes = {ReleaseWebTestApplication.class, RolloutController.class, ApiExceptionHandler.class})
 class RolloutControllerTest {
 
     private static final Instant TIME = Instant.parse("2030-05-02T12:00:00Z");

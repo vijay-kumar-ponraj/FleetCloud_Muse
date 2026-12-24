@@ -5,4 +5,4 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-class WebTestApplication {}
+class ReleaseWebTestApplication {}
