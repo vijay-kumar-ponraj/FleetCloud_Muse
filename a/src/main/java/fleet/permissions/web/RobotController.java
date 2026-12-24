@@ -28,7 +28,7 @@ public class RobotController {
     @GetMapping
     public CursorPage<RobotResponse> list(
             @RequestParam(required = false) @Size(max = Constants.MAX_CURSOR_LENGTH) String cursor,
-            @RequestParam(defaultValue = "" + Constants.DEFAULT_PAGE_SIZE) @Min(1) @Max(Constants.MAX_PAGE_SIZE)
+            @RequestParam(defaultValue = "" + Constants.DEFAULT_PAGE_SIZE) @Min(Constants.MIN_PAGE_SIZE) @Max(Constants.MAX_PAGE_SIZE)
                     int limit) {
         return service.list(cursor, limit);
     }

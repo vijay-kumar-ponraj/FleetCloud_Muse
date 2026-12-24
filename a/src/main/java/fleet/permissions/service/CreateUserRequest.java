@@ -9,4 +9,4 @@ import jakarta.validation.constraints.Size;
 public record CreateUserRequest(
         @NotBlank @Size(max = Constants.MAX_ID_LENGTH) String id,
         @NotNull @Pattern(regexp = Constants.ROLE_PATTERN) String role,
-        @Size(min = 1, max = Constants.MAX_ID_LENGTH) String companyId) {}
+        @Size(min = Constants.MIN_ID_LENGTH, max = Constants.MAX_ID_LENGTH) String companyId) {}

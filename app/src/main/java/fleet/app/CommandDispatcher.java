@@ -28,16 +28,17 @@ public class CommandDispatcher {
      * failures are thrown to the caller.
      */
     public int dispatch(List<String> arguments, PrintStream out, PrintStream err) {
-        Command command = arguments.size() < 2
+        Command command = arguments.size() < Constants.CommandDispatcher.COMMAND_WORDS
                 ? null
-                : commands.get(arguments.get(0) + " " + arguments.get(1));
+                : commands.get(arguments.get(Constants.CommandDispatcher.TASK_POSITION) + " "
+                        + arguments.get(Constants.CommandDispatcher.NAME_POSITION));
         if (command == null) {
             err.println(Constants.CommandDispatcher.UNKNOWN_COMMAND + String.join(" ", arguments));
             err.println(Constants.CommandDispatcher.AVAILABLE_COMMANDS + available());
             return Constants.CommandDispatcher.USAGE_ERROR;
         }
         try {
-            command.run(arguments.subList(2, arguments.size()), out);
+            command.run(arguments.subList(Constants.CommandDispatcher.COMMAND_WORDS, arguments.size()), out);
             return Constants.CommandDispatcher.SUCCESS;
         } catch (UsageException e) {
             err.println(e.getMessage());

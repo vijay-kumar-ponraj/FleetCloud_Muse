@@ -37,13 +37,18 @@ public class CheckCommand implements Command {
 
     @Override
     public void run(List<String> arguments, PrintStream out) {
-        if (4 != arguments.size() || arguments.get(3).isBlank()) {
+        if (Constants.CheckCommand.ARGUMENT_COUNT != arguments.size()
+                || arguments.get(Constants.CheckCommand.ID_POSITION).isBlank()) {
             throw new UsageException(Constants.CheckCommand.USAGE);
         }
-        Action action = parse(Action.class, arguments.get(1));
-        ResourceRef resource = new ResourceRef(parse(ResourceType.class, arguments.get(2)), arguments.get(3));
+        Action action = parse(Action.class, arguments.get(Constants.CheckCommand.ACTION_POSITION));
+        ResourceRef resource = new ResourceRef(
+                parse(ResourceType.class, arguments.get(Constants.CheckCommand.TYPE_POSITION)),
+                arguments.get(Constants.CheckCommand.ID_POSITION));
         loader.load();
-        out.print(access.isAllowed(arguments.get(0), action, resource) ? "allow\n" : "deny\n");
+        out.print(access.isAllowed(arguments.get(Constants.CheckCommand.USER_ID_POSITION), action, resource)
+                ? "allow\n"
+                : "deny\n");
     }
 
     private static <E extends Enum<E>> E parse(Class<E> type, String text) {

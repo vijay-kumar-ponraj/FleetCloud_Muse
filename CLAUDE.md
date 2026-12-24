@@ -94,10 +94,12 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Group the constants of a class in a static nested class of `Constants` with the same name as that class, such as `Constants.TenantFilter`.
 - Put a constant that several classes share at the top level of `Constants`.
 - Make a literal a constant when it repeats or must match another value.
+- Give every number with a meaning a named constant, such as an argument count, a position, a limit or a key size.
 
 ### Do not
 
 - Do not declare `static final` constants in other classes. Loggers and test fixtures are the exception.
+- Do not write magic numbers in code or annotations. The exceptions are `0` and `1` used to start, count or step, such as `limit + 1`, and the values that a test uses as data.
 - Do not add an interface that only holds constants.
 - Do not make a constant of a value that can change between environments. Use a `@ConfigurationProperties` record.
 

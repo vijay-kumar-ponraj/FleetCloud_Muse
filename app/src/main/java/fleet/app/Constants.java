@@ -17,6 +17,13 @@ public final class Constants {
         private ApiExceptionHandler() {}
     }
 
+    public static final class LocalTokenConfig {
+
+        public static final int KEY_BITS = 2048;
+
+        private LocalTokenConfig() {}
+    }
+
     public static final class RequestIdFilter {
 
         public static final String LOG_KEY = "request_id";
@@ -33,6 +40,10 @@ public final class Constants {
         public static final String UNKNOWN_COMMAND = "Unknown command: ";
         public static final String AVAILABLE_COMMANDS = "Available commands: ";
         public static final String NO_COMMANDS = "none yet";
+        public static final int TASK_POSITION = 0;
+        public static final int NAME_POSITION = 1;
+        /** The task and the name of a command come first, and its own arguments follow. */
+        public static final int COMMAND_WORDS = 2;
 
         private CommandDispatcher() {}
     }

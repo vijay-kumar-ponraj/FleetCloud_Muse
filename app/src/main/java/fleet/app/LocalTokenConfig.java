@@ -25,7 +25,7 @@ class LocalTokenConfig {
     @Bean
     KeyPair tokenKey() throws NoSuchAlgorithmException {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-        generator.initialize(2048);
+        generator.initialize(Constants.LocalTokenConfig.KEY_BITS);
         return generator.generateKeyPair();
     }
 
