@@ -18,7 +18,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 public class FleetApplication {
 
     public static void main(String[] args) {
-        if (args.length == 0) {
+        if (0 == args.length) {
             SpringApplication.run(FleetApplication.class);
         } else {
             System.exit(runCommand(List.of(args)));

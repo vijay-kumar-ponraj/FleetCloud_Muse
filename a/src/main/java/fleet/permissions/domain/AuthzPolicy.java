@@ -79,6 +79,6 @@ public class AuthzPolicy {
         boolean assigned = principal.companyId().equals(target.companyId())
                 && target.storeId() != null
                 && principal.assignedStoreIds().contains(target.storeId());
-        return assigned && (action == Action.READ || target.type() == ResourceType.ROBOT);
+        return assigned && (Action.READ == action || ResourceType.ROBOT == target.type());
     }
 }

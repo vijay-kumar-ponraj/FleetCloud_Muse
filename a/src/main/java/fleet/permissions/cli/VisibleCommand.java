@@ -32,10 +32,11 @@ public class VisibleCommand implements Command {
 
     @Override
     public void run(List<String> arguments, PrintStream out) {
-        if (arguments.size() != 2 || !"robot".equals(arguments.get(1))) {
+        if (Constants.VisibleCommand.ARGUMENT_COUNT != arguments.size()
+                || !"robot".equals(arguments.get(Constants.VisibleCommand.TYPE_POSITION))) {
             throw new UsageException("Usage: a visible <user_id> robot");
         }
         loader.load();
-        visibility.visibleRobotIds(arguments.get(0)).forEach(id -> out.print(id + "\n"));
+        visibility.visibleRobotIds(arguments.get(Constants.VisibleCommand.USER_ID_POSITION)).forEach(id -> out.print(id + "\n"));
     }
 }

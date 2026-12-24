@@ -71,6 +71,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Inject a `Clock` wherever the current time matters.
 - Close resources with try-with-resources.
 - Return an empty collection or an `Optional` instead of `null`.
+- Put the constant on the left side of a comparison, such as `"robot".equals(type)` or `Role.ADMIN == role`, so that a `null` value cannot cause a `NullPointerException` in `equals`, and every comparison reads the same way.
 
 ### Do not
 
@@ -83,6 +84,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not call `Instant.now()` or `LocalDateTime.now()` without a clock.
 - Do not use `java.util.Date` or `Calendar`.
 - Do not keep mutable static state.
+- Do not put a constant, an enum value or a literal on the right side of `equals`, `==` or `!=`, such as `type.equals("robot")`. A check for `null`, such as `value == null`, is the exception.
 
 ## Constants
 
@@ -92,10 +94,12 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Group the constants of a class in a static nested class of `Constants` with the same name as that class, such as `Constants.TenantFilter`.
 - Put a constant that several classes share at the top level of `Constants`.
 - Make a literal a constant when it repeats or must match another value.
+- Give every number with a meaning a named constant, such as an argument count, a position, a limit or a key size.
 
 ### Do not
 
 - Do not declare `static final` constants in other classes. Loggers and test fixtures are the exception.
+- Do not write magic numbers in code or annotations. The exceptions are `0` and `1` used to start, count or step, such as `limit + 1`, and the values that a test uses as data.
 - Do not add an interface that only holds constants.
 - Do not make a constant of a value that can change between environments. Use a `@ConfigurationProperties` record.
 
