@@ -266,26 +266,48 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 - Use Gradle with the Kotlin DSL and the committed wrapper, in version 9.1 or later.
 - Declare dependency versions in `gradle/libs.versions.toml`, and let the Spring Boot BOM manage the versions it covers.
-- Use a multi-stage Docker build.
-- Define the compose services `db` and `app`, and do not publish the database port.
 - Keep a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar`.
 - Update the wrapper with the `gradle wrapper` task, and commit all its files.
 - Use `implementation` for a dependency unless its types are part of the module interface, which needs `api`.
 - Declare repositories only in `settings.gradle.kts`.
 - Use the Java 25 toolchain in every module.
 - Run `./gradlew clean test` before you push.
-- Copy the build files before the sources in the Dockerfile, so that dependencies stay cached.
-- Run the application in the image as a user that is not root.
-- Pin base images to a specific version.
-- Keep `data/`, `docs/private/` and build output out of the Docker context with `.dockerignore`.
 
 ### Do not
 
 - Do not add Maven files.
 - Do not use dynamic or snapshot dependency versions.
 - Do not write dependency versions in module build scripts.
+
+## Docker
+
+### Do
+
+- Use a multi-stage build, with a JDK to build and only a Java runtime in the final image.
+- Pin base images to a specific version, and use the same PostgreSQL version in Compose and in the tests.
+- Copy the build files before the sources, so that dependencies stay cached.
+- Use a BuildKit cache mount for the Gradle home, and use the Gradle build cache.
+- Extract the application jar into layers, and copy them from the least to the most often changed.
+- Add the source folder of a module to the Dockerfile when the module gets sources.
+- Run the application as a user that is not root.
+- Start the application with the exec form of `ENTRYPOINT`, so that it receives stop signals and arguments.
+- Keep `.dockerignore` as a list of allowed build inputs, which leaves out `data/`, `docs/private/` and build output.
+- Define the compose services `db` and `app`, and start `app` only after the health check of `db` passes.
+- Mount the data folder at `/data` as read only.
+- Publish the API port on `127.0.0.1` only.
+- Keep the database files in memory, so that a new container runs the current schema files.
+- Build the image and run it from a clean clone after you change a Docker file.
+
+### Do not
+
 - Do not use the `latest` image tag.
-- Do not copy the data pack or any secret into an image.
+- Do not copy the data pack, private documents or any secret into an image.
+- Do not pass secrets through `ARG` or `ENV`.
+- Do not publish the database port.
+- Do not run Gradle or keep sources in the final image.
+- Do not run tests in the image build, because the database tests need Docker.
+- Do not install packages in the final image that the application does not need.
+- Do not let a command write anything except its answer to standard output.
 
 ## Testing
 
