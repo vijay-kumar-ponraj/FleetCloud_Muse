@@ -1,7 +1,6 @@
 # Task C: Releases
 
-> [!NOTE]
-> The `diff` and `plan` commands are built. Delivery to robots, the rollout service, its schema and its API are a design only. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+See the [system architecture](../ARCHITECTURE.md). The `diff` and `plan` commands are built. Delivery to robots is a design.
 
 ## Flow on AWS
 
