@@ -134,6 +134,21 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not take the company of the caller from a request parameter or body.
 - Do not log tokens, request bodies with personal data or other secrets.
 
+## Validation
+
+### Do
+
+- Use Spring validation with `@Valid` and Jakarta constraint annotations wherever it can express the rule, with `spring-boot-starter-validation`.
+- Put `@Valid` on nested objects and on collection elements, so that they are validated too.
+- Write a custom constraint with a `ConstraintValidator`, or a Spring `Validator`, for a rule that built in annotations cannot express, such as one across several fields.
+- Put `@Validated` on `@ConfigurationProperties` records, so that the application fails at startup on a bad setting.
+- Validate records read from data files with the same annotations and a `Validator`.
+
+### Do not
+
+- Do not write manual `if` checks in a controller or service for a rule that a constraint can express.
+- Do not rely on `@Valid` for permission checks or rules that need the database, which belong in services.
+
 ## Hibernate 7
 
 ### Do
