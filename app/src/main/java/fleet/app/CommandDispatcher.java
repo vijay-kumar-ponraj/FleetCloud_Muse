@@ -2,6 +2,7 @@ package fleet.app;
 
 import fleet.common.cli.Command;
 import fleet.common.cli.UsageException;
+import fleet.common.json.DataException;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,9 @@ public class CommandDispatcher {
         } catch (UsageException e) {
             err.println(e.getMessage());
             return Constants.CommandDispatcher.USAGE_ERROR;
+        } catch (DataException e) {
+            err.println(e.getMessage());
+            return Constants.CommandDispatcher.DATA_ERROR;
         }
     }
 

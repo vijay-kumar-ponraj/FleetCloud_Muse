@@ -49,7 +49,7 @@ data/
 └── data-c/
 ```
 
-The service starts without the data pack.
+The service starts without the data pack. A task A command checks the data files before it changes anything. If a file is missing or does not fit the expected layout, the command prints the problem to standard error and exits with status 1.
 
 ### Build and start
 

@@ -32,6 +32,16 @@ public final class Constants {
         private CheckCommand() {}
     }
 
+    public static final class JdbcDataLoader {
+
+        public static final String EMPTY_FILE = "the file is empty";
+        public static final String MISSING_RECORD = "a record is missing";
+        public static final String UNKNOWN_ROLE = "is not a known role";
+        public static final String COMPANY_REQUIRED = "company_id is required for a company role";
+
+        private JdbcDataLoader() {}
+    }
+
     public static final class DevLoginController {
 
         public static final Duration TOKEN_LIFETIME = Duration.ofHours(1);

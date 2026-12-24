@@ -64,8 +64,11 @@ public final class JsonData {
         Path path = folder.resolve(file);
         try (BufferedReader reader = Files.newBufferedReader(path)) {
             return mapper.readValue(reader, type);
-        } catch (IOException | JacksonException e) {
+        } catch (IOException e) {
             throw new DataException(Constants.JsonData.CANNOT_READ + path, e);
+        } catch (JacksonException e) {
+            throw new DataException(
+                    Constants.JsonData.CANNOT_READ + path + " at line " + e.getLocation().getLineNr(), e);
         }
     }
 }
