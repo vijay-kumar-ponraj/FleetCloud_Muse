@@ -99,6 +99,23 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not add an interface that only holds constants.
 - Do not make a constant of a value that can change between environments. Use a `@ConfigurationProperties` record.
 
+## Exceptions
+
+### Do
+
+- Extend `FleetCloudException`, which extends `RuntimeException`, for every custom exception.
+- Give each exception an `ErrorKind`, so that the advice can choose the status.
+- Handle all custom exceptions with the one `FleetCloudException` handler in the `@RestControllerAdvice` class.
+- Use `ErrorKind.INTERNAL` for a failure on our side, so that its message is logged and not returned.
+- Keep the cause when you wrap another exception.
+
+### Do not
+
+- Do not create a checked exception, and do not extend `Exception` or `Throwable`.
+- Do not extend `RuntimeException` directly in a custom exception.
+- Do not add a handler for each custom exception.
+- Do not put an HTTP status in an exception, because `common` must not depend on the web layer.
+
 ## Spring Boot 4
 
 ### Do

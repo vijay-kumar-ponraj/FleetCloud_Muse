@@ -211,7 +211,7 @@ Resources are named with plural nouns. Requests and responses are records with s
 
 ### Errors
 
-Every error uses the Problem Details format of RFC 9457. One controller advice produces it, and the security handlers use the same form for authentication and access failures. A custom error format was rejected because clients would have to learn it and Spring already supports the standard.
+Every error uses the Problem Details format of RFC 9457. All custom exceptions extend `FleetCloudException` and carry an error kind, and one handler turns the kind into a status. A handler for each exception was rejected because a new exception could then be forgotten and answered with status 500. One controller advice produces it, and the security handlers use the same form for authentication and access failures. A custom error format was rejected because clients would have to learn it and Spring already supports the standard.
 
 ### Lists
 

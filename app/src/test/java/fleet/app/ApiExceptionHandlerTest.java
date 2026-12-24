@@ -3,7 +3,10 @@ package fleet.app;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fleet.common.domain.ConflictException;
+import fleet.common.domain.ForbiddenException;
 import fleet.common.domain.InvalidRequestException;
+import fleet.common.domain.NotFoundException;
+import fleet.common.json.DataException;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -26,9 +29,13 @@ class ApiExceptionHandlerTest {
 
     static Stream<Arguments> failures() {
         ApiExceptionHandler handler = new ApiExceptionHandler();
+        Throwable cause = new IllegalStateException("secret");
         return Stream.of(
-                Arguments.of(handler.conflict(new ConflictException("taken")), 409),
-                Arguments.of(handler.invalid(new InvalidRequestException("no")), 400),
+                Arguments.of(handler.expected(new NotFoundException("gone")), 404),
+                Arguments.of(handler.expected(new ForbiddenException("no")), 403),
+                Arguments.of(handler.expected(new ConflictException("taken")), 409),
+                Arguments.of(handler.expected(new InvalidRequestException("no")), 400),
+                Arguments.of(handler.expected(new DataException("secret path", cause)), 500),
                 Arguments.of(handler.stateConflict(new DataIntegrityViolationException("secret sql")), 409),
                 Arguments.of(handler.stateConflict(new OptimisticLockingFailureException("secret sql")), 409),
                 Arguments.of(handler.unexpected(new IllegalStateException("secret sql")), 500));
@@ -45,7 +52,7 @@ class ApiExceptionHandlerTest {
     void addsTheRequestIdWhenThereIsOne() {
         MDC.put("request_id", "r-1");
 
-        assertThat(handler.conflict(new ConflictException("taken")).getProperties())
+        assertThat(handler.expected(new ConflictException("taken")).getProperties())
                 .containsEntry("request_id", "r-1");
     }
 }
