@@ -1,5 +1,6 @@
 package fleet.app;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -117,6 +120,31 @@ class SecurityConfigTest extends DatabaseTest {
         }
 
         mvc.perform(as("u-ca", call)).andExpect(status().isNotFound());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"companies, 2", "stores, 3", "robots, 3", "users, 6"})
+    void walksEveryRecordOfAListExactlyOnce(String list, int records) throws Exception {
+        List<String> ids = new ArrayList<>();
+        String cursor = null;
+        do {
+            MockHttpServletRequestBuilder page = get("/api/v1/" + list).param("limit", "1");
+            if (cursor != null) {
+                page.param("cursor", cursor);
+            }
+            String body = mvc.perform(as("u-admin", page)).andReturn().getResponse().getContentAsString();
+            ids.addAll(JsonPath.<List<String>>read(body, "$.items[*].id"));
+            cursor = JsonPath.read(body, "$.next_cursor");
+        } while (cursor != null);
+
+        assertThat(ids).hasSize(records).doesNotHaveDuplicates().isSorted();
+    }
+
+    @Test
+    void answersAProblemForACursorThatItDidNotIssue() throws Exception {
+        mvc.perform(as("u-admin", get("/api/v1/robots").param("cursor", "rb-1")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON));
     }
 
     private MockHttpServletRequestBuilder as(String user, MockHttpServletRequestBuilder request) throws Exception {

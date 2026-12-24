@@ -9,7 +9,9 @@ import static org.mockito.Mockito.when;
 
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
+import fleet.common.domain.InvalidRequestException;
 import fleet.common.domain.NotFoundException;
+import fleet.common.domain.PageCursor;
 import fleet.common.persistence.Company;
 import fleet.permissions.People;
 import fleet.permissions.domain.AuthzPolicy;
@@ -38,7 +40,24 @@ class CompanyServiceTest {
         CursorPage<CompanyResponse> page = as(People.admin(), () -> service.list(null, 1));
 
         assertThat(page.items()).containsExactly(new CompanyResponse("co-1", "One"));
-        assertThat(page.nextCursor()).isEqualTo("co-1");
+        assertThat(page.nextCursor()).isNotEqualTo("co-1");
+        assertThat(PageCursor.decode("companies", page.nextCursor())).isEqualTo("co-1");
+    }
+
+    @Test
+    void hasNoNextCursorOnTheLastPage() {
+        when(companies.findBy(ArgumentMatchers.<Specification<Company>>any(), any()))
+                .thenReturn(List.of(new Company("co-1", "One")));
+
+        assertThat(as(People.admin(), () -> service.list(null, 1)).nextCursor()).isNull();
+    }
+
+    @Test
+    void rejectsACursorFromAnotherList() {
+        String cursor = PageCursor.encode("robots", "rb-1");
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.list(cursor, 1)))
+                .isInstanceOf(InvalidRequestException.class);
     }
 
     @Test
