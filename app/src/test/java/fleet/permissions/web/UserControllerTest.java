@@ -1,5 +1,6 @@
 package fleet.permissions.web;
 
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -96,5 +97,22 @@ class UserControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.id").exists());
         verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"company_ids, 1001, 0", "store_ids, 0, 10001"})
+    void rejectsMoreAssignmentsThanTheLimit(String field, int companies, int stores) throws Exception {
+        String body = "{\"company_ids\": [%s], \"store_ids\": [%s]}".formatted(ids(companies), ids(stores));
+
+        mvc.perform(put("/api/v1/users/u-7/assignments").contentType(APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors." + field).exists());
+        verifyNoInteractions(service);
+    }
+
+    private static String ids(int count) {
+        return java.util.stream.IntStream.range(0, count)
+                .mapToObj(index -> "\"id-" + index + "\"")
+                .collect(java.util.stream.Collectors.joining(","));
     }
 }
