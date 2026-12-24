@@ -1,5 +1,6 @@
 package fleet.permissions.service;
 
+import fleet.common.json.CheckedData;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -19,9 +20,12 @@ final class DataReferences {
         Set<String> companies = ids(org.companies(), JdbcDataLoader.CompanyRecord::id);
         Set<String> stores = ids(org.stores(), JdbcDataLoader.StoreRecord::id);
         return Stream.of(
-                        duplicates("company", org.companies(), JdbcDataLoader.CompanyRecord::id),
-                        duplicates("store", org.stores(), JdbcDataLoader.StoreRecord::id),
-                        duplicates("robot", org.robots(), JdbcDataLoader.RobotRecord::id),
+                        CheckedData.duplicates("company", org.companies(), JdbcDataLoader.CompanyRecord::id)
+                                .stream(),
+                        CheckedData.duplicates("store", org.stores(), JdbcDataLoader.StoreRecord::id)
+                                .stream(),
+                        CheckedData.duplicates("robot", org.robots(), JdbcDataLoader.RobotRecord::id)
+                                .stream(),
                         org.stores().stream()
                                 .filter(store -> !companies.contains(store.companyId()))
                                 .map(store -> "store " + store.id() + " names unknown company " + store.companyId()),
@@ -35,7 +39,7 @@ final class DataReferences {
     static List<String> problems(JdbcDataLoader.Org org, List<JdbcDataLoader.UserRecord> users) {
         Set<String> companies = ids(org.companies(), JdbcDataLoader.CompanyRecord::id);
         return Stream.concat(
-                        duplicates("user", users, JdbcDataLoader.UserRecord::id),
+                        CheckedData.duplicates("user", users, JdbcDataLoader.UserRecord::id).stream(),
                         users.stream()
                                 .filter(user -> user.companyId() != null && !companies.contains(user.companyId()))
                                 .map(user -> "user " + user.id() + " names unknown company " + user.companyId()))
@@ -44,15 +48,5 @@ final class DataReferences {
 
     private static <T> Set<String> ids(List<T> records, Function<T, String> id) {
         return records.stream().map(id).collect(Collectors.toSet());
-    }
-
-    private static <T> Stream<String> duplicates(String kind, List<T> records, Function<T, String> id) {
-        return records.stream()
-                .collect(Collectors.groupingBy(id, Collectors.counting()))
-                .entrySet()
-                .stream()
-                .filter(entry -> entry.getValue() > 1)
-                .map(entry -> "duplicate " + kind + " id " + entry.getKey())
-                .sorted();
     }
 }

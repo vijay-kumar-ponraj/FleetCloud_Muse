@@ -1,6 +1,6 @@
 package fleet.permissions.service;
 
-import fleet.common.json.DataException;
+import fleet.common.json.CheckedData;
 import fleet.common.json.JsonData;
 import fleet.permissions.Constants;
 import fleet.permissions.domain.Role;
@@ -87,15 +87,15 @@ public class JdbcDataLoader implements DataLoader {
     @Override
     public void load() {
         JsonData data = new JsonData(properties.dataFolder().resolve("data-a"));
-        Org org = present("org.json", data.read("org.json", Org.class));
-        refuse("org.json", violations("", org));
-        List<UserRecord> users = present("users.json", data.readList("users.json", UserRecord.class));
-        refuse("users.json", IntStream.range(0, users.size())
+        Org org = CheckedData.present("org.json", data.read("org.json", Org.class));
+        CheckedData.refuse("org.json", CheckedData.violations(validator, "", org));
+        List<UserRecord> users = CheckedData.present("users.json", data.readList("users.json", UserRecord.class));
+        CheckedData.refuse("users.json", IntStream.range(0, users.size())
                 .boxed()
-                .flatMap(index -> violations("[" + index + "]", users.get(index)).stream())
+                .flatMap(index -> CheckedData.violations(validator, "[" + index + "]", users.get(index)).stream())
                 .toList());
-        refuse("org.json", DataReferences.problems(org));
-        refuse("users.json", DataReferences.problems(org, users));
+        CheckedData.refuse("org.json", DataReferences.problems(org));
+        CheckedData.refuse("users.json", DataReferences.problems(org, users));
 
         var owner = new DriverManagerDataSource(
                 properties.ownerDatasource().url(), properties.ownerDatasource().username(), "");
@@ -108,7 +108,8 @@ public class JdbcDataLoader implements DataLoader {
     private void replace(JdbcTemplate jdbc, Org org, List<UserRecord> users) {
         // Two commands at the same time would otherwise load over each other.
         jdbc.query("SELECT pg_advisory_xact_lock(hashtext('load-data-a'))", row -> {});
-        jdbc.execute("TRUNCATE am_stores, am_companies, user_stores, users, robots, stores, companies");
+        // Cascade, so that rows of other tasks that point at the replaced records go with them.
+        jdbc.execute("TRUNCATE am_stores, am_companies, user_stores, users, robots, stores, companies CASCADE");
 
         Map<String, StoreRecord> stores = org.stores().stream()
                 .collect(Collectors.toMap(StoreRecord::id, Function.identity()));
@@ -155,30 +156,6 @@ public class JdbcDataLoader implements DataLoader {
             } else {
                 LOG.warn("Skipped the assignment of company {} to user {}", companyId, user.id());
             }
-        }
-    }
-
-    private <T> List<String> violations(String prefix, T record) {
-        if (record == null) {
-            return List.of(prefix + ": " + Constants.JdbcDataLoader.MISSING_RECORD);
-        }
-        return validator.validate(record).stream()
-                .map(violation -> prefix + (prefix.isEmpty() ? "" : ".")
-                        + violation.getPropertyPath() + ": " + violation.getMessage())
-                .sorted()
-                .toList();
-    }
-
-    private static <T> T present(String file, T content) {
-        if (content == null) {
-            throw new DataException(file + ": " + Constants.JdbcDataLoader.EMPTY_FILE);
-        }
-        return content;
-    }
-
-    private static void refuse(String file, List<String> problems) {
-        if (!problems.isEmpty()) {
-            throw new DataException(file + ": " + String.join("; ", problems));
         }
     }
 }

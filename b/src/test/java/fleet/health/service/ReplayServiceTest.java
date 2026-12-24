@@ -52,6 +52,15 @@ class ReplayServiceTest {
     }
 
     @Test
+    void leavesTheOnlineTimeEmptyForARobotThatStaysSilent() throws IOException {
+        String beats = BEATS.replace(
+                "{\"robot_id\": \"rb-1\", \"at\": \"2026-03-08T09:05:00\", \"battery\": 89, \"state\": \"driving\"}\n", "");
+
+        assertThat(replay(STORES, ROBOTS, beats).incidents())
+                .contains(new ReplayReport.IncidentLine("rb-1", Instant.parse("2026-03-08T00:01:00Z"), null));
+    }
+
+    @Test
     void reportsNothingWithoutHeartbeats() throws IOException {
         ReplayReport report = replay(STORES, ROBOTS, "");
 
@@ -66,6 +75,7 @@ class ReplayServiceTest {
                 Arguments.of("[null]", ROBOTS, BEATS, "stores.json: [0]: a record is missing"),
                 Arguments.of(STORES.replace("\"u-am-1\"", "\"\""), ROBOTS, BEATS, "[0].accountManager"),
                 Arguments.of(STORES.replace("\"14:00\"", "\"13:00\""), ROBOTS, BEATS, "start and end"),
+                Arguments.of(STORES.replace("\"start\": \"13:00\", ", ""), ROBOTS, BEATS, "maintenance[0].start"),
                 Arguments.of(STORES.replace("\"13:00\"", "\"1 pm\""), ROBOTS, BEATS, "stores.json"),
                 Arguments.of(STORES, ROBOTS.replace("Asia/Tokyo", "Mars/Base"), BEATS, "robots.json"),
                 Arguments.of(STORES, ROBOTS.replace("\"store_id\": \"st-1\", \"serial\": \"s-2\"",

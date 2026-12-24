@@ -41,8 +41,6 @@ public final class Constants {
 
     public static final class JdbcDataLoader {
 
-        public static final String EMPTY_FILE = "the file is empty";
-        public static final String MISSING_RECORD = "a record is missing";
         public static final String UNKNOWN_ROLE = "is not a known role";
         public static final String COMPANY_REQUIRED = "company_id is required for a company role";
 

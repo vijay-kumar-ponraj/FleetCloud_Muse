@@ -32,7 +32,7 @@ class FleetHealthSchemaTest extends DatabaseTest {
                 INSERT INTO incidents (robot_id, company_id, offline_at)
                     SELECT id, company_id, now() FROM robots WHERE id = 'rb-1';
                 INSERT INTO alerts (incident_id, company_id, recipient_id, alert_at)
-                    SELECT i.id, i.company_id, u.id, now() FROM incidents i, users u WHERE u.id = 'u-am';
+                    SELECT i.id, i.company_id, u.id, now() FROM incidents i, users u WHERE u.id = 'u-am-company';
                 """);
     }
 

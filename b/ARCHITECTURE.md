@@ -1,7 +1,7 @@
 # Task B: Fleet health
 
 > [!NOTE]
-> Nothing is built yet. This is the planned design. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+> The schema and the `replay` command are built. The live service on AWS, and its local API and detector, are a design only. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
 
 ## Flow on AWS
 
@@ -54,27 +54,44 @@ Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#
 
 ## Replay command
 
-The `replay` command applies the same rules to the files in `/data/data-b`, using an `IncidentDetector` class that takes a clock.
+The `replay` command applies the rules to the files in `/data/data-b` in memory, without the database. The rules are plain Java in the `domain` package, so the live detector can use the same classes. The detector takes the instant up to which silence counts, which is the latest heartbeat in a replay and the clock in the live service.
 
-1. Each timestamp is converted to UTC, using the store time zone when it has no offset.
-2. Duplicate heartbeats are dropped, and the rest are sorted for each robot.
-3. A gap of more than 60 seconds creates an incident.
-4. The replay ends at the latest timestamp in the file, and a robot silent for more than 60 seconds then has an open incident.
-5. The flapping and maintenance rules decide which incidents raise an alert.
-6. A robot that never sent a heartbeat gets no incident.
+1. Both reference files and every heartbeat are checked first. A missing field, a duplicate id or a reference to an unknown store or robot stops the command with the file and the problem.
+2. Each heartbeat time is converted to UTC in the time zone of its robot. Duplicates are dropped, and late heartbeats are sorted into place.
+3. A gap of more than 60 seconds creates an incident. A gap of exactly 60 seconds does not.
+4. A robot silent for more than 60 seconds at the latest heartbeat in the file has an open incident.
+5. A robot that never sent a heartbeat gets no incident.
+6. Incidents and alerts are sorted by time and then by robot id.
 
-The output is sorted by time and then by robot id, with times in whole seconds. Java time zone support handles daylight saving, and a maintenance window may cross midnight.
+### Alert decisions
+
+| Decision | Reason | Rejected alternative |
+| --- | --- | --- |
+| Time online between two outages runs from `online_at` to the next `offline_at` | It matches how online and offline are defined | Measuring from the last heartbeat, which counts silent time as offline twice |
+| Outages less than 10 minutes apart form one chain with at most one alert | A flickering network then alerts once, however long it flickers | Comparing only with the previous outage, which alerts again on the third |
+| A group that maintenance kept quiet can still alert for a later outage | No alert has gone out for it yet | Marking the group as handled, which could hide a real failure |
+| The start of a maintenance window belongs to it and the end does not | Two windows that touch leave no gap and do not overlap | Including both ends |
+| An alert held past the end of the data is not reported | The robot may return before the window ends | Reporting an alert that has not happened |
+
+### Time decisions
+
+The data gives a time zone for each robot and none for a store. A maintenance window is therefore read in the zone of the robot, which stands in its store. Windows repeat every day and may cross midnight.
+
+Heartbeat times have no offset. A time that the clocks skip is moved forward. A time that happens twice is read as the one nearest to the previous heartbeat of that robot, in the order of the file. Always taking the earlier one was rejected because it turns the repeated hour into a false outage.
 
 ## Schema
 
-The schema belongs in `b/db/schema.sql`.
+The schema is in [`db/schema.sql`](db/schema.sql). It runs after the task A schema.
 
 | Table | Columns | Rules |
 | --- | --- | --- |
-| `stores` | Adds time zone, account manager id | Extends the existing table |
+| `stores` | Adds account manager id | Extends the existing table |
+| `robots` | Adds time zone | Extends the existing table |
 | `maintenance_windows` | Store id, local start, local end | Store local time |
 | `robot_status` | Robot id, last seen, battery, state | One row for each robot |
 | `incidents` | Robot id, offline at, online at | One open incident for each robot |
-| `alerts` | Incident id, recipient, time, sent time | One alert for each incident |
+| `alerts` | Incident id, recipient, alert time, sent time | One alert for each incident |
+
+Every new table carries the company id and has the same row level security as the task A tables. A composite foreign key stops a row from naming a robot or store of another company. Finding the company through a join in each policy was rejected because it is slower and harder to check.
 
 A nightly job deletes incidents older than one year.

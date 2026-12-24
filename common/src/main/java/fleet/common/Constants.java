@@ -34,6 +34,14 @@ public final class Constants {
         private TenantFilter() {}
     }
 
+    public static final class CheckedData {
+
+        public static final String EMPTY_FILE = "the file is empty";
+        public static final String MISSING_RECORD = "a record is missing";
+
+        private CheckedData() {}
+    }
+
     public static final class JsonData {
 
         public static final String CANNOT_READ = "Cannot read ";
