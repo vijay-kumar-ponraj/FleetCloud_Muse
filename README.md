@@ -24,25 +24,22 @@ The next step is task A.
 ## How to run
 
 > [!IMPORTANT]
-> Building, testing and starting the service work today. The task commands are planned.
+> The service builds and starts, but none of the task commands is implemented yet. Each one currently prints a message that the command is unknown.
 
 ### Prerequisites
 
-- You need Docker with Docker Compose version 2 to run the project.
-- You also need JDK 25 to run the tests outside Docker.
+You need Git and Docker with Docker Compose version 2 or later. Docker must be running. You do not need Java, a password or a paid service.
 
-### Building without Docker
+### Get the code
 
 ```bash
-./gradlew build
-java -jar app/build/libs/app.jar
+git clone https://github.com/vijay-kumar-ponraj/FleetCloud_Muse.git
+cd FleetCloud_Muse
 ```
 
-The second command starts the server on port 8080. It needs JDK 25. With a task and a command as arguments, it runs that command and exits. No command exists yet, so any arguments give a list of the available commands and exit status 2.
+### Add the data
 
-### Mounting the data
-
-The data pack is not committed. Copy its three folders into a `data` folder at the top of the repository, and Compose will mount that folder at `/data`.
+The data pack is not committed. Copy its three folders into a `data` folder at the top of the repository. Compose mounts that folder at `/data`, and the application cannot change it.
 
 ```text
 data/
@@ -51,17 +48,49 @@ data/
 └── data-c/
 ```
 
-### Starting the service
+The service starts without the data pack.
+
+### Build and start
 
 ```bash
 docker compose up --build
 ```
 
+This builds the image and starts the database and the application in the foreground. Press Control and C to stop them. To run them in the background instead, add the `-d` option.
+
+```bash
+docker compose up --build -d
+```
+
 The API listens on port 8080 of your own machine only. It has no endpoints yet, and the application does not connect to the database yet.
 
-Run this before any task command. If no image has been built, `docker compose run` builds it and writes the build log to standard output together with the answer.
+### Check the services
 
-### Commands for task A
+```bash
+docker compose ps
+docker compose logs app
+docker compose logs db
+```
+
+To open a database shell while the services run, use this command.
+
+```bash
+docker compose exec db psql -U postgres -d fleet
+```
+
+### Run a command
+
+Every command has the following form. It starts a new container, prints the answer and removes the container.
+
+```bash
+docker compose run --rm app <task> <command>
+```
+
+Build the image with `docker compose up --build` before you run a command, and again after you change the code. If no image has been built, `docker compose run` builds it and writes the build log to standard output together with the answer.
+
+A command exits with status 0 on success and 2 for an unknown command or wrong arguments. Compose writes its own progress messages to standard error.
+
+### Task A commands
 
 ```bash
 docker compose run --rm app a check <user_id> <read|write> <company|store|robot|user> <id>
@@ -70,7 +99,7 @@ docker compose run --rm app a visible <user_id> robot
 
 The first command prints `allow` or `deny`. The second prints the ids of the robots that the user can see, sorted, with one on each line.
 
-### Commands for task B
+### Task B command
 
 ```bash
 docker compose run --rm app b replay
@@ -78,7 +107,7 @@ docker compose run --rm app b replay
 
 This command prints the incidents and alerts as JSON, with times in UTC.
 
-### Commands for task C
+### Task C commands
 
 ```bash
 docker compose run --rm app c diff <old> <new>
@@ -87,13 +116,23 @@ docker compose run --rm app c plan <start time, UTC>
 
 The first command prints the files to add, change and remove. The second prints the rollout waves and their start times.
 
-### Running the tests
+### Stop and clean up
+
+```bash
+docker compose down
+```
+
+This removes the containers and the network. The database keeps its files in memory, so its contents are removed too.
+
+### Run the tests
+
+The tests run outside Docker. You need JDK 25, and Docker must be running because the database tests start a PostgreSQL container.
 
 ```bash
 ./gradlew test
 ```
 
-Docker must be running, because the integration tests start a PostgreSQL container. If Gradle does not find JDK 25, set `JAVA_HOME` to its folder.
+If Gradle does not find JDK 25, set `JAVA_HOME` to its folder.
 
 ## Design
 
