@@ -49,7 +49,7 @@ Trusting the plan alone was rejected. A wave spans time zones, so some of its st
 | Files of a release | 1 to 20,000 | The brief has about 5,000 |
 | Release size | At most 20 GB | The brief has 2 GB, and a robot downloads about 40 GB in one night at 10 Mbps |
 | File path length | 1 to 512 characters | Deeper than any map or software tree |
-| Start time | Between the years 1970 and 9999 | The planner and the database can work with it |
+| Start time | Between the years 1970 and 9999 | The planner can work with it |
 
 The data files follow the rules for paths and sizes, and `c plan` follows the rule for start times. Cleaning a bad path on the robot was rejected, because the signed manifest would then differ from what is installed.
 

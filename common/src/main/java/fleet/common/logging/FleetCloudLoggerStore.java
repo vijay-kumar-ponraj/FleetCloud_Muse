@@ -5,7 +5,6 @@ import org.slf4j.event.Level;
 
 /** Every log line of the application. A prefix names the area and the event, and never changes. */
 public enum FleetCloudLoggerStore {
-    DATA_LOADED("DATA.LOADED", Level.INFO, "The data files were loaded"),
     DATA_ASSIGNMENT_SKIPPED("DATA.ASSIGNMENT_SKIPPED", Level.WARN, "An assignment that breaks a rule was skipped"),
     COMMAND_RUN("COMMAND.RUN", Level.INFO, "Command finished"),
     COMMAND_UNKNOWN("COMMAND.UNKNOWN", Level.WARN, "Unknown command"),
@@ -33,10 +32,6 @@ public enum FleetCloudLoggerStore {
 
     public void log(Map<String, String> paramMap, Throwable cause) {
         with(paramMap).write(cause);
-    }
-
-    public void logAfterCommit(Map<String, String> paramMap) {
-        with(paramMap).writeAfterCommit();
     }
 
     private FleetCloudLogger with(Map<String, String> paramMap) {

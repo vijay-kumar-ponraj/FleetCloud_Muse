@@ -19,7 +19,6 @@ spring-boot-starter-validation = { module = "org.springframework.boot:spring-boo
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine" }
 slf4j-api = { module = "org.slf4j:slf4j-api" }
-spring-tx = { module = "org.springframework:spring-tx" }
 logback-classic = { module = "ch.qos.logback:logback-classic" }
 jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api" }
 spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }

@@ -21,15 +21,6 @@ public final class Constants {
     public static final int MAX_ID_LENGTH = 64;
     public static final int MAX_NAME_LENGTH = 200;
 
-    public static final class FleetCloudLogger {
-
-        /** Longer values are cut, so that one request cannot fill the log file. */
-        public static final int MAX_VALUE_LENGTH = 500;
-        public static final String CUT = "...";
-
-        private FleetCloudLogger() {}
-    }
-
     public static final class TenantFilter {
 
         public static final String NAME = "tenant";

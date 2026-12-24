@@ -55,6 +55,7 @@ The shared limits are in the [system design](../ARCHITECTURE.md#validation-limit
 | Companies assigned to a user | 0 to 1,000 | The brief has 300 companies |
 | Stores assigned to a user | 0 to 10,000 | The brief has 5,000 stores |
 | Serial | 1 to 64 characters on one line | As long as an id |
+| Company and store names | On one line | A name is printed in one line of a list |
 
 ## Components
 
@@ -62,7 +63,7 @@ The shared limits are in the [system design](../ARCHITECTURE.md#validation-limit
 | --- | --- |
 | `AuthzPolicy` | The only place that holds the rules |
 | `PrincipalService` | Loads and caches the user details |
-| `Specifications` | Limits lists to what the caller can see |
+| `Specifications` | Limits the robot list to what the caller can see |
 | `TenantTransactionManager` | Sets the allowed companies for each transaction |
 | Hibernate filter | Limits entity queries to allowed companies |
 | Row-level security | Enforces the company boundary in PostgreSQL |
@@ -109,4 +110,4 @@ The schema is in `a/db/schema.sql`.
 
 A key of two columns that includes `company_id` stops a row from joining records of different companies. That is why `stores` and `users` are also unique on `(id, company_id)`.
 
-Account manager assignments use two tables, so that each has real foreign keys. One table with an empty company or store column was rejected because it needs extra checks and maps poorly to Hibernate. The version columns stop two people from overwriting each other's changes.
+Account manager assignments use two tables, so that each has real foreign keys. One table with an empty company or store column was rejected because it needs extra checks and maps poorly to Hibernate. The version columns are there for an API, so that two people cannot overwrite each other's changes.

@@ -36,19 +36,6 @@ public class AuthzPolicy {
         };
     }
 
-    /** The companies, and their users, that the person can list. */
-    public CompanyScope companyScope(Principal principal) {
-        if (!principal.active()) {
-            return CompanyScope.NOTHING;
-        }
-        return switch (principal.role()) {
-            case ADMIN -> CompanyScope.EVERYTHING;
-            case ACCOUNT_MANAGER -> new CompanyScope(false, principal.assignedCompanyIds());
-            case COMPANY_ADMIN -> own(principal);
-            case COMPANY_USER -> CompanyScope.NOTHING;
-        };
-    }
-
     /** The stores, and so the robots, that the person can list. */
     public StoreScope storeScope(Principal principal) {
         if (!principal.active()) {
