@@ -28,7 +28,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest
 @AutoConfigureMockMvc(addFilters = false)
-@ContextConfiguration(classes = {ReleaseWebTestApplication.class, RolloutController.class, ApiExceptionHandler.class})
+@ContextConfiguration(classes = {ReleaseWebTestApplication.class, RolloutController.class, ApiExceptionHandler.class,
+        fleet.app.JsonConfiguration.class})
 class RolloutControllerTest {
 
     private static final Instant TIME = Instant.parse("2030-05-02T12:00:00Z");
@@ -133,6 +134,15 @@ class RolloutControllerTest {
         mvc.perform(post("/api/v1/rollouts/1/robots/rb-1/result").contentType(APPLICATION_JSON)
                         .content("""
                                 {"succeeded": false, "error": "a\\u0000b"}"""))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void doesNotReadANumberAsASuccess() throws Exception {
+        mvc.perform(post("/api/v1/rollouts/1/robots/rb-01/result").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"succeeded": 7}"""))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
