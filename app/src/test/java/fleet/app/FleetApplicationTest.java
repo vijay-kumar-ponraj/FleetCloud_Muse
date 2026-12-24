@@ -33,5 +33,6 @@ class FleetApplicationTest extends DatabaseTest {
         assertThat(FleetApplication.runCommand(List.of("a", "check", "u-admin", "read", "robot", "rb-1")))
                 .isZero();
         assertThat(FleetApplication.runCommand(List.of("a", "unknown"))).isEqualTo(2);
+        assertThat(FleetApplication.runCommand(List.of("b", "replay"))).isZero();
     }
 }

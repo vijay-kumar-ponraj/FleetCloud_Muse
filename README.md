@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> Task A is implemented. Tasks B and C are not started.
+> Task A is implemented. Task B has its replay command and schema. Task C is not started.
 
 ## Current status
 
@@ -14,18 +14,18 @@ This repository is a take home exercise for Muse Gr.
 | Shared module `common` | Built and tested |
 | Gradle build | Covers all modules |
 | Command dispatch | Built and tested |
-| Database setup | Task A schema |
+| Database setup | Task A and task B schemas |
 | Docker files | Built and tried from a clean clone |
 | Task A, permissions | Commands, schema and HTTP API done |
-| Task B, fleet health | Not started |
+| Task B, fleet health | Replay command, schema and design done. The live service is not built |
 | Task C, releases | Not started |
 
-The next step is task B.
+The next step for task B is the live service: heartbeat intake, the offline detector, alert sending and the status API.
 
 ## How to run
 
 > [!IMPORTANT]
-> Only the task A commands are implemented. The task B and task C commands print a message that the command is unknown.
+> The task C commands are not implemented. They print a message that the command is unknown.
 
 ### Prerequisites
 
@@ -125,7 +125,7 @@ The endpoints are listed in the [permissions design](a/ARCHITECTURE.md#http-api)
 docker compose run --rm app b replay
 ```
 
-This command prints the incidents and alerts as JSON, with times in UTC.
+This command reads `data/data-b` and prints the incidents and alerts as one line of JSON, with times in UTC. The [fleet health design](b/ARCHITECTURE.md#replay-command) lists the rules and the choices made where the rules leave room. It checks the files first, and on bad data prints the problem to standard error and exits with status 1.
 
 ### Task C commands
 
