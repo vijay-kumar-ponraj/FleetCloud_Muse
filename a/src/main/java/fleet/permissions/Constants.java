@@ -17,7 +17,25 @@ public final class Constants {
     public static final String NOT_ALLOWED = "You may not change this record";
     public static final String ROLE_PATTERN = "admin|account_manager|company_admin|company_user";
 
+    public static final String ID_TAKEN = "That id is already in use";
+    public static final String TASK = "a";
+
     private Constants() {}
+
+    public static final class CheckCommand {
+
+        public static final String USAGE =
+                "Usage: a check <user_id> <read|write> <company|store|robot|user> <id>";
+
+        private CheckCommand() {}
+    }
+
+    public static final class DevLoginController {
+
+        public static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
+
+        private DevLoginController() {}
+    }
 
     public static final class PrincipalService {
 

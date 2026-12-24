@@ -8,6 +8,23 @@ public final class Constants {
 
     private Constants() {}
 
+    public static final class ApiExceptionHandler {
+
+        public static final String CONFLICT = "The change conflicts with the current data";
+        public static final String UNEXPECTED = "The request could not be handled";
+        public static final String INVALID_FIELDS = "Some fields are not valid";
+
+        private ApiExceptionHandler() {}
+    }
+
+    public static final class RequestIdFilter {
+
+        public static final String LOG_KEY = "request_id";
+        public static final String HEADER = "X-Request-Id";
+
+        private RequestIdFilter() {}
+    }
+
     public static final class CommandDispatcher {
 
         public static final int SUCCESS = 0;
