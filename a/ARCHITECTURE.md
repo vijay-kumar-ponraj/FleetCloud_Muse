@@ -91,6 +91,20 @@ The schema is in `a/db/schema.sql`.
 | `am_companies` | User and company ids | Companies of an account manager |
 | `am_stores` | User, company and store ids | Single stores of an account manager |
 
+### Keys
+
+| Table | Primary key | Foreign keys | Unique |
+| --- | --- | --- | --- |
+| `companies` | `id` | None | None |
+| `stores` | `id` | `company_id` to `companies.id` | `(id, company_id)` |
+| `robots` | `id` | `(store_id, company_id)` to `stores (id, company_id)` | None |
+| `users` | `id` | `company_id` to `companies.id` | `(id, company_id)` |
+| `user_stores` | `(user_id, store_id)` | `(user_id, company_id)` to `users (id, company_id)`, `(store_id, company_id)` to `stores (id, company_id)` | None |
+| `am_companies` | `(user_id, company_id)` | `user_id` to `users.id`, `company_id` to `companies.id` | None |
+| `am_stores` | `(user_id, store_id)` | `user_id` to `users.id`, `(store_id, company_id)` to `stores (id, company_id)` | None |
+
+A key of two columns that includes `company_id` stops a row from joining records of different companies. That is why `stores` and `users` are also unique on `(id, company_id)`.
+
 Account manager assignments use two tables, so that each has real foreign keys. One table with an empty company or store column was rejected because it needs extra checks and maps poorly to Hibernate. The version columns stop two people from overwriting each other's changes.
 
 ## HTTP API
