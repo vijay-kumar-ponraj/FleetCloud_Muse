@@ -1,7 +1,7 @@
 # Task A: Permissions
 
 > [!NOTE]
-> Nothing is built yet. This is the planned design. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
+> This design is implemented and runs locally. The AWS parts, such as Cognito, are not deployed. See the [system architecture](../ARCHITECTURE.md) for the wider picture.
 
 ## Request authorization
 
@@ -51,31 +51,40 @@ An unknown user, an inactive user or an unknown target always gets `deny`. The A
 | --- | --- |
 | `AuthzPolicy` | The only place that holds the rules |
 | `PrincipalService` | Loads and caches the user details |
-| `ScopeSpecification` | Limits robot lists to the visible set |
+| `Specifications` | Limits lists to what the caller can see |
+| `TenantTransactionManager` | Sets the allowed companies for each transaction |
 | Hibernate filter | Limits entity queries to allowed companies |
 | Row-level security | Enforces the company boundary in PostgreSQL |
 
-The `AuthzPolicy` class takes the person, the action and the target, and it answers allow or deny. The `visible` command and the `check` command give consistent answers because both follow these rules.
+The `AuthzPolicy` class takes the person, the action and the target, and it answers allow or deny. The `visible` command and the `check` command give the same answers because both follow these rules, and a test compares them.
+
+A company user can create, change and delete robots in their assigned stores, because those are all writes to those robots. The company of a user never changes, and a role can change only between the two company roles or between the two staff roles. A person who moves to another company gets a new user. This keeps old assignments from following a person across companies.
 
 ## Row-level security
 
-The policies on `companies`, `stores`, `robots` and `users` show a row only to an admin or to a caller whose allowed companies include that row. At the start of each transaction, a custom transaction manager stores the allowed companies with `set_config`. The setting ends with the transaction, so it cannot leak to the next request on the same connection. The API connects as the restricted role `app_rw`, while the data loader connects as the owner.
+The policies on every table show a row only to an admin or to a caller whose allowed companies include that row. At the start of each transaction, the transaction manager stores the allowed companies with `set_config`. The setting ends with the transaction, so it cannot leak to the next request on the same connection. When nothing is set, no row is visible. The API connects as the restricted role `app_rw`, while the data loader connects as the owner.
 
-The service must load the caller before it knows the allowed companies. It does this through one narrow database function that returns only the caller's own details.
+The service must load the caller before it knows the allowed companies. It does this through one database function that returns only the details of that user.
+
+## Data loading
+
+Each task A command replaces the permission tables with the contents of `data/data-a` in one transaction. A database lock stops two commands from loading at the same time. An assignment that breaks a rule, such as a store of another company for a company user, is skipped and logged. Merging the files into the existing rows was rejected because the files are the source of truth for the commands.
 
 ## Schema
 
-The schema belongs in `a/db/schema.sql`.
+The schema is in `a/db/schema.sql`.
 
 | Table | Columns | Rules |
 | --- | --- | --- |
-| `stores` | Existing columns | Id and company unique together |
-| `robots` | Adds company id | Store and company must match |
-| `users` | Id, role, company id, active | Company id for company roles only |
+| `companies` | Id, name, version | Given table with a version |
+| `stores` | Id, company id, name, version | Id and company unique together |
+| `robots` | Adds company id and version | Store and company must match |
+| `users` | Id, role, company id, active, version | Company id for company roles only |
 | `user_stores` | User, company and store ids | User and store share a company |
-| `am_assignments` | User id, company or store id | Exactly one target |
+| `am_companies` | User and company ids | Companies of an account manager |
+| `am_stores` | User, company and store ids | Single stores of an account manager |
 
-The foreign key columns are indexed. An assignment that breaks a constraint is skipped and logged.
+Account manager assignments use two tables, so that each has real foreign keys. One table with an empty company or store column was rejected because it needs extra checks and maps poorly to Hibernate. The version columns stop two people from overwriting each other's changes.
 
 ## HTTP API
 

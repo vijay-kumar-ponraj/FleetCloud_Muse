@@ -1,7 +1,7 @@
 # Fleet cloud architecture
 
 > [!NOTE]
-> This document describes the design. So far only the shared module, the build, the command dispatch and the containers exist.
+> This document describes the design. Task A is implemented, and tasks B and C are not.
 
 ## Table of contents
 
@@ -225,6 +225,7 @@ List endpoints use a cursor and a limit, sorted by id, with a default of 50 reco
 
 ## Open questions
 
+- Which claim of a Cognito token holds our user id? The current design uses the subject.
 - Should a company user be able to read their company record or their own user record? The current design denies both.
 - Does the replay end at the latest timestamp or at the last line of the heartbeat file? The current design uses the latest timestamp.
 - Should an account manager see the live status of all robots or only of assigned ones?
