@@ -36,7 +36,7 @@ public class ReleaseController {
     }
 
     @GetMapping("/releases/{id}")
-    public ReleaseResponse get(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public ReleaseResponse get(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         return registry.get(id);
     }
 
@@ -44,7 +44,7 @@ public class ReleaseController {
     @PutMapping("/robots/{robotId}/release-state")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setReleaseState(
-            @PathVariable @Size(max = Constants.MAX_ID_LENGTH) String robotId,
+            @PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String robotId,
             @RequestBody @Valid ReleaseStateRequest request) {
         registry.setReleaseState(robotId, request);
     }

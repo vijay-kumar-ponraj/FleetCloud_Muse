@@ -71,6 +71,13 @@ class ReplayServiceTest {
     static Stream<Arguments> badData() {
         return Stream.of(
                 Arguments.of("null", ROBOTS, BEATS, "stores.json: the file is empty"),
+                Arguments.of(STORES.replace("Shinjuku", "x".repeat(201)), ROBOTS, BEATS, "[0].name"),
+                Arguments.of(STORES.replace("{\"start\": \"13:00\", \"end\": \"14:00\"}",
+                        "{\"start\": \"13:00\", \"end\": \"14:00\"},".repeat(24)
+                                + "{\"start\": \"15:00\", \"end\": \"16:00\"}"),
+                        ROBOTS, BEATS, "[0].maintenance"),
+                Arguments.of(STORES, ROBOTS.replace("s-1", "s".repeat(65)), BEATS, "[0].serial"),
+                Arguments.of(STORES, ROBOTS, BEATS.replaceFirst("idle", "i".repeat(33)), "[0].state"),
                 Arguments.of(STORES, "null", BEATS, "robots.json: the file is empty"),
                 Arguments.of("[null]", ROBOTS, BEATS, "stores.json: [0]: a record is missing"),
                 Arguments.of(STORES.replace("\"u-am-1\"", "\"\""), ROBOTS, BEATS, "[0].accountManager"),

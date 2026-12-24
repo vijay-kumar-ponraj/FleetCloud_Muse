@@ -161,4 +161,43 @@ class ReleaseServiceTest {
                 .isInstanceOf(DataException.class)
                 .hasMessageContaining("size");
     }
+
+    @Test
+    void refusesAReleaseLargerThanTheTotalLimit() throws IOException {
+        String file = "{\"path\": \"%s\", \"size\": 8000000000, \"sha256\": \"" + B + "\"}";
+        write("data-c/releases/r-10.json", "{\"release\": \"r-10\", \"files\": [%s, %s, %s]}"
+                .formatted(file.formatted("a"), file.formatted("b"), file.formatted("c")));
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("r-10.json")
+                .hasMessageContaining("20 GB");
+    }
+
+    @Test
+    void refusesAPathLongerThanTheLimit() throws IOException {
+        write("data-c/releases/r-10.json", NEW.replace("bin/x", "x".repeat(513)));
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("path");
+    }
+
+    @Test
+    void refusesARobotIdLongerThanTheLimit() throws IOException {
+        write("data-c/robots.json", ROBOTS.replace("rb-1", "r".repeat(65)));
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("[0].id");
+    }
+
+    @Test
+    void refusesAReleaseWithoutAFileList() throws IOException {
+        write("data-c/releases/r-10.json", "{\"release\": \"r-10\"}");
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("files");
+    }
 }

@@ -35,7 +35,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public UserResponse get(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public UserResponse get(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         return service.get(id);
     }
 
@@ -46,13 +46,13 @@ public class UserController {
     }
 
     @PatchMapping("/{id}")
-    public UserResponse update(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid UpdateUserRequest request) {
+    public UserResponse update(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid UpdateUserRequest request) {
         return service.update(id, request);
     }
 
     @PutMapping("/{id}/assignments")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void assign(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid AssignmentsRequest request) {
+    public void assign(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid AssignmentsRequest request) {
         service.assign(id, request);
     }
 }

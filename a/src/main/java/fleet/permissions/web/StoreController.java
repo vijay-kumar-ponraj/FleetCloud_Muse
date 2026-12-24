@@ -34,7 +34,7 @@ public class StoreController {
     }
 
     @GetMapping("/{id}")
-    public StoreResponse get(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public StoreResponse get(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         return service.get(id);
     }
 
@@ -45,13 +45,13 @@ public class StoreController {
     }
 
     @PatchMapping("/{id}")
-    public StoreResponse rename(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid RenameRequest request) {
+    public StoreResponse rename(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid RenameRequest request) {
         return service.rename(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public void delete(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         service.delete(id);
     }
 }

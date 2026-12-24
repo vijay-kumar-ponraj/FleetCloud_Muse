@@ -114,4 +114,22 @@ class ReleaseControllerTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(registry);
     }
+
+    @Test
+    void rejectsAReleaseLargerThanTheTotalLimit() throws Exception {
+        String file = "{\"path\": \"%s\", \"size\": 8000000000, \"sha256\": \"" + HASH + "\"}";
+        String body = "{\"id\": \"r-9\", \"files\": [%s, %s, %s]}"
+                .formatted(file.formatted("a"), file.formatted("b"), file.formatted("c"));
+
+        mvc.perform(post("/api/v1/releases").contentType(APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(registry);
+    }
+
+    @Test
+    void namesAMissingFileList() throws Exception {
+        mvc.perform(post("/api/v1/releases").contentType(APPLICATION_JSON).content("{\"id\": \"r-9\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.files").exists());
+    }
 }

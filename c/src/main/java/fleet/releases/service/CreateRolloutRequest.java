@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 public record CreateRolloutRequest(
-        @NotBlank @Size(max = Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String releaseId, @NotNull Instant startAt) {
+        @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String releaseId, @NotNull Instant startAt) {
 
     @AssertTrue(message = Constants.StartTimes.OUT_OF_RANGE)
     boolean isStartAtSupported() {

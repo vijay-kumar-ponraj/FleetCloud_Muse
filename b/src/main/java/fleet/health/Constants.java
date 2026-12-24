@@ -10,6 +10,9 @@ public final class Constants {
 
     public static final String TASK = "b";
     public static final int MAX_BATTERY = 100;
+    /** Far more than one store plans in a day. */
+    public static final int MAX_MAINTENANCE_WINDOWS = 24;
+    public static final int MAX_STATE_LENGTH = 32;
 
     private Constants() {}
 

@@ -62,7 +62,7 @@ public class RolloutController {
     @GetMapping("/{id}/robots/{robotId}/files")
     public DownloadPage files(
             @PathVariable @Positive long id,
-            @PathVariable @Size(max = Constants.MAX_ID_LENGTH) String robotId,
+            @PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String robotId,
             @RequestParam(required = false) @Size(max = Constants.MAX_CURSOR_LENGTH) String cursor,
             @RequestParam(defaultValue = "" + Constants.DEFAULT_PAGE_SIZE)
                     @Min(Constants.MIN_PAGE_SIZE) @Max(Constants.MAX_PAGE_SIZE) int limit) {
@@ -72,7 +72,7 @@ public class RolloutController {
     @PostMapping("/{id}/robots/{robotId}/result")
     public RolloutRobotResponse report(
             @PathVariable @Positive long id,
-            @PathVariable @Size(max = Constants.MAX_ID_LENGTH) String robotId,
+            @PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String robotId,
             @RequestBody @Valid ResultRequest result) {
         return service.report(id, robotId, result);
     }
