@@ -105,7 +105,3 @@ The output has the following form.
 A robot that never reports holds back the next wave, and the other robots of its store. An operator reports it as failed, or stops the rollout.
 
 The service stores releases and their files, the release and time zone of each robot, and each rollout with the status of its robots. Only admins can read or change them.
-
-## Open question
-
-How robots are authorized to download from CloudFront is not decided. Signed URLs that expire when the window closes are the likely answer.

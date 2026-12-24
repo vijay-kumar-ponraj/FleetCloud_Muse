@@ -167,15 +167,6 @@ The brief gives the expected scale and no limits, so each limit below is set wel
 
 The number of companies, stores, robots and users is not capped, because the business can outgrow the scale of the brief. The request rates of the brief are capacity targets, not limits for one client. Rate limiting belongs to API Gateway on AWS and is not built.
 
-## Assumptions and open questions
-
-- The task schemas share one database. The task A script creates the given tables, and the task B script adds to them.
-- Task A commands load their data into the database. Task B and C commands work in memory, so ids from different data sets stay apart.
-- The web app belongs to another team.
-- The Cognito subject claim holds the user id. This needs confirmation.
-- A company user cannot read their company record or their own user record. This needs confirmation.
-- It is open whether an account manager sees the live status of all robots or only of assigned ones.
-
 ## Risks
 
 - A Hibernate filter does not apply to native queries or bulk statements, so row-level security is their only protection.
