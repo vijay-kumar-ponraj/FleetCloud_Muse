@@ -68,7 +68,7 @@ The service must load the caller before it knows the allowed companies. It does 
 
 ## Data loading
 
-Each task A command replaces the permission tables with the contents of `data/data-a` in one transaction. A database lock stops two commands from loading at the same time. An assignment that breaks a rule, such as a store of another company for a company user, is skipped and logged. Merging the files into the existing rows was rejected because the files are the source of truth for the commands.
+Each task A command replaces the permission tables with the contents of `data/data-a` in one transaction. Both files are checked completely first, so bad data changes nothing. The checks cover required fields, known roles, unique ids and references to records that exist. Each refusal names the file and the problem. Leaving these checks to the database constraints was rejected because their errors do not name the file or explain the problem. The server does not load data when it starts, so it also starts without the data pack. A database lock stops two commands from loading at the same time. An assignment that breaks a rule, such as a store of another company for a company user, is skipped and logged. Merging the files into the existing rows was rejected because the files are the source of truth for the commands.
 
 ## Schema
 

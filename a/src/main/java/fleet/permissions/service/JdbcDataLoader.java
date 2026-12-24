@@ -1,17 +1,21 @@
 package fleet.permissions.service;
 
+import fleet.common.json.DataException;
 import fleet.common.json.JsonData;
+import fleet.permissions.Constants;
 import fleet.permissions.domain.Role;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,9 +34,9 @@ public class JdbcDataLoader implements DataLoader {
     private static final Logger LOG = LoggerFactory.getLogger(JdbcDataLoader.class);
 
     record Org(
-            @NotNull List<@Valid CompanyRecord> companies,
-            @NotNull List<@Valid StoreRecord> stores,
-            @NotNull List<@Valid RobotRecord> robots) {}
+            @NotNull List<@NotNull @Valid CompanyRecord> companies,
+            @NotNull List<@NotNull @Valid StoreRecord> stores,
+            @NotNull List<@NotNull @Valid RobotRecord> robots) {}
 
     record CompanyRecord(@NotBlank String id, @NotBlank String name) {}
 
@@ -42,19 +46,26 @@ public class JdbcDataLoader implements DataLoader {
 
     record UserRecord(
             @NotBlank String id,
-            @NotBlank String role,
+            @NotNull @Pattern(regexp = Constants.ROLE_PATTERN, message = Constants.JdbcDataLoader.UNKNOWN_ROLE)
+                    String role,
             String companyId,
-            Scope scope,
+            @Valid Scope scope,
             Boolean active) {
 
         UserRecord {
             scope = Objects.requireNonNullElse(scope, new Scope(null, null));
             active = Objects.requireNonNullElse(active, true);
         }
+
+        @AssertTrue(message = Constants.JdbcDataLoader.COMPANY_REQUIRED)
+        boolean isCompanyGiven() {
+            boolean companyRole = Role.COMPANY_ADMIN.text().equals(role) || Role.COMPANY_USER.text().equals(role);
+            return !companyRole || companyId != null;
+        }
     }
 
     /** The assignments of a user. Either list may be absent. */
-    record Scope(List<String> companies, List<String> stores) {
+    record Scope(List<@NotBlank String> companies, List<@NotBlank String> stores) {
 
         Scope {
             companies = Objects.requireNonNullElse(companies, List.of());
@@ -72,12 +83,19 @@ public class JdbcDataLoader implements DataLoader {
         this.principals = principals;
     }
 
+    /** Checks both files completely before anything is changed. */
     @Override
     public void load() {
         JsonData data = new JsonData(properties.dataFolder().resolve("data-a"));
-        Org org = valid(data.read("org.json", Org.class));
-        List<UserRecord> users = data.readList("users.json", UserRecord.class);
-        users.forEach(this::valid);
+        Org org = present("org.json", data.read("org.json", Org.class));
+        refuse("org.json", violations("", org));
+        List<UserRecord> users = present("users.json", data.readList("users.json", UserRecord.class));
+        refuse("users.json", IntStream.range(0, users.size())
+                .boxed()
+                .flatMap(index -> violations("[" + index + "]", users.get(index)).stream())
+                .toList());
+        refuse("org.json", DataReferences.problems(org));
+        refuse("users.json", DataReferences.problems(org, users));
 
         var owner = new DriverManagerDataSource(
                 properties.ownerDatasource().url(), properties.ownerDatasource().username(), "");
@@ -104,18 +122,10 @@ public class JdbcDataLoader implements DataLoader {
                 "INSERT INTO robots (id, store_id, company_id, serial) VALUES (?, ?, ?, ?)",
                 org.robots().stream()
                         .map(r -> new Object[] {
-                            r.id(), r.storeId(), companyOf(stores, r), r.serial()
+                            r.id(), r.storeId(), stores.get(r.storeId()).companyId(), r.serial()
                         })
                         .toList());
         users.forEach(user -> insert(jdbc, org, stores, user));
-    }
-
-    private static String companyOf(Map<String, StoreRecord> stores, RobotRecord robot) {
-        StoreRecord store = stores.get(robot.storeId());
-        if (store == null) {
-            throw new IllegalStateException("Robot " + robot.id() + " is in an unknown store");
-        }
-        return store.companyId();
     }
 
     private void insert(JdbcTemplate jdbc, Org org, Map<String, StoreRecord> stores, UserRecord user) {
@@ -148,11 +158,27 @@ public class JdbcDataLoader implements DataLoader {
         }
     }
 
-    private <T> T valid(T record) {
-        var violations = validator.validate(record);
-        if (!violations.isEmpty()) {
-            throw new ConstraintViolationException(violations);
+    private <T> List<String> violations(String prefix, T record) {
+        if (record == null) {
+            return List.of(prefix + ": " + Constants.JdbcDataLoader.MISSING_RECORD);
         }
-        return record;
+        return validator.validate(record).stream()
+                .map(violation -> prefix + (prefix.isEmpty() ? "" : ".")
+                        + violation.getPropertyPath() + ": " + violation.getMessage())
+                .sorted()
+                .toList();
+    }
+
+    private static <T> T present(String file, T content) {
+        if (content == null) {
+            throw new DataException(file + ": " + Constants.JdbcDataLoader.EMPTY_FILE);
+        }
+        return content;
+    }
+
+    private static void refuse(String file, List<String> problems) {
+        if (!problems.isEmpty()) {
+            throw new DataException(file + ": " + String.join("; ", problems));
+        }
     }
 }

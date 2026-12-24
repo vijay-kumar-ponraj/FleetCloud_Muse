@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fleet.common.cli.Command;
 import fleet.common.cli.UsageException;
+import fleet.common.json.DataException;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +54,19 @@ class CommandDispatcherTest {
         assertThat(status).isEqualTo(2);
         assertThat(text(out)).isEmpty();
         assertThat(text(err)).contains("expected a user id");
+    }
+
+    @Test
+    void reportsBadDataOnStandardError() {
+        Command check = command("a", "check", (arguments, stream) -> {
+            throw new DataException("users.json: duplicate user id u-1");
+        });
+
+        int status = run(List.of(check), "a", "check");
+
+        assertThat(status).isEqualTo(1);
+        assertThat(text(out)).isEmpty();
+        assertThat(text(err)).contains("duplicate user id u-1");
     }
 
     @Test

@@ -28,6 +28,7 @@ public final class Constants {
     public static final class CommandDispatcher {
 
         public static final int SUCCESS = 0;
+        public static final int DATA_ERROR = 1;
         public static final int USAGE_ERROR = 2;
         public static final String UNKNOWN_COMMAND = "Unknown command: ";
         public static final String AVAILABLE_COMMANDS = "Available commands: ";
