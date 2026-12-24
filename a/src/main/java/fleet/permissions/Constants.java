@@ -39,13 +39,6 @@ public final class Constants {
         private JdbcDataLoader() {}
     }
 
-    public static final class DevLoginController {
-
-        public static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
-
-        private DevLoginController() {}
-    }
-
     public static final class PrincipalService {
 
         public static final Duration CACHE_TIME = Duration.ofSeconds(30);

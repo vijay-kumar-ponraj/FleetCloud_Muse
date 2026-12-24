@@ -1,4 +1,7 @@
 spring:
+  main:
+    # Keeps the container up after docker compose up, because the application serves no requests.
+    keep-alive: true
   datasource:
     url: jdbc:postgresql://db:5432/fleet
     # A restricted role with no password. The database trusts the compose network.
@@ -15,17 +18,9 @@ spring:
         order_inserts: true
         query:
           fail_on_pagination_over_collection_fetch: true
-  jackson:
-    property-naming-strategy: SNAKE_CASE
-    deserialization:
-      fail-on-unknown-properties: true
 
 fleet:
   data-folder: /data
   owner-datasource:
     url: jdbc:postgresql://db:5432/fleet
     username: postgres
-
-logging:
-  pattern:
-    level: "%5p [%X{request_id:-}] [%X{user_id:-}]"

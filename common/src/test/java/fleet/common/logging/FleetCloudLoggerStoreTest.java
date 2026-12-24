@@ -18,20 +18,19 @@ class FleetCloudLoggerStoreTest {
     @Test
     void writesItsPrefixLevelAndMessageWithTheGivenParameters() {
         try (CapturedLogs logs = new CapturedLogs()) {
-            FleetCloudLoggerStore.ROLLOUT_STOPPED_ON_FAILURES.log(Map.of("rollout_id", "4"));
+            FleetCloudLoggerStore.DATA_ASSIGNMENT_SKIPPED.log(Map.of("user_id", "u-4"));
 
             assertThat(logs.lines()).containsExactly(
-                    "WARN [ROLLOUT.STOPPED_ON_FAILURES] The rollout stopped because too many robots failed"
-                            + " | rollout_id=\"4\"");
+                    "WARN [DATA.ASSIGNMENT_SKIPPED] An assignment that breaks a rule was skipped | user_id=\"u-4\"");
         }
     }
 
     @Test
     void writesTheCauseOfAFailure() {
         try (CapturedLogs logs = new CapturedLogs()) {
-            FleetCloudLoggerStore.REQUEST_FAILED.log(Map.of(), new IllegalStateException("boom"));
+            FleetCloudLoggerStore.COMMAND_FAILED.log(Map.of(), new IllegalStateException("boom"));
 
-            assertThat(logs.lines()).containsExactly("ERROR [REQUEST.FAILED] The request failed");
+            assertThat(logs.lines()).containsExactly("ERROR [COMMAND.FAILED] A command failed");
         }
     }
 }
