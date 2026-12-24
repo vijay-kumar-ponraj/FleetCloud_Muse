@@ -118,6 +118,16 @@ The schema is in [`db/schema.sql`](db/schema.sql). It runs after the task B sche
 | `rollouts` | Release id, status, start time | One running rollout |
 | `rollout_robots` | Rollout id, robot id, wave, status, error | One row for each robot |
 
+### Keys
+
+| Table | Primary key | Foreign keys | Unique |
+| --- | --- | --- | --- |
+| `releases` | `id` | None | None |
+| `release_files` | `(release_id, path)` | `release_id` to `releases.id` | None |
+| `robot_releases` | `robot_id` | `(robot_id, company_id)` to `robots (id, company_id)`, `release_id` to `releases.id` | None |
+| `rollouts` | `id` | `release_id` to `releases.id` | `status` while it is `RUNNING` |
+| `rollout_robots` | `(rollout_id, robot_id)` | `rollout_id` to `rollouts.id`, `(robot_id, company_id)` to `robots (id, company_id)` | None |
+
 Every table has row level security. Loading the task A data again removes the robot rows of these tables.
 
 ## HTTP API

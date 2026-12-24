@@ -103,6 +103,19 @@ The schema is in [`db/schema.sql`](db/schema.sql). It runs after the task A sche
 | `incidents` | Robot id, offline at, online at | One open incident for each robot |
 | `alerts` | Incident id, recipient, alert time, sent time | One alert for each incident |
 
+### Keys
+
+| Table | Primary key | Foreign keys | Unique |
+| --- | --- | --- | --- |
+| `stores` | `id` | `account_manager_id` to `users.id` | None |
+| `robots` | `id` | None | `(id, company_id)` |
+| `maintenance_windows` | `id` | `(store_id, company_id)` to `stores (id, company_id)` | None |
+| `robot_status` | `robot_id` | `(robot_id, company_id)` to `robots (id, company_id)` | None |
+| `incidents` | `id` | `(robot_id, company_id)` to `robots (id, company_id)` | `(robot_id, offline_at)`, `(id, company_id)`, `robot_id` while `online_at` is empty |
+| `alerts` | `id` | `(incident_id, company_id)` to `incidents (id, company_id)`, `recipient_id` to `users.id` | `incident_id` |
+
+For `stores` and `robots`, the table lists only the keys that this schema adds to the [task A keys](../a/ARCHITECTURE.md#keys).
+
 Every new table carries the company id and has the same row level security as the task A tables. A composite foreign key stops a row from naming a robot or store of another company. Finding the company through a join in each policy was rejected because it is slower and harder to check.
 
 A nightly job deletes incidents older than one year.
