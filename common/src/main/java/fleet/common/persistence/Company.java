@@ -4,6 +4,7 @@ import fleet.common.Constants;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.util.Objects;
 import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.FilterDef;
@@ -20,6 +21,9 @@ public class Company {
 
     @Id
     private String id;
+
+    @Version
+    private long version;
 
     private String name;
 
@@ -39,6 +43,10 @@ public class Company {
 
     public String getName() {
         return name;
+    }
+
+    public void rename(String newName) {
+        this.name = Objects.requireNonNull(newName, "name");
     }
 
     @Override

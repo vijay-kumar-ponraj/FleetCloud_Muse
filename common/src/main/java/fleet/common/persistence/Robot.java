@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.util.Objects;
 import org.hibernate.annotations.Filter;
 
@@ -18,6 +19,9 @@ public class Robot {
 
     @Id
     private String id;
+
+    @Version
+    private long version;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "store_id")
@@ -52,6 +56,16 @@ public class Robot {
 
     public String getSerial() {
         return serial;
+    }
+
+    public void changeSerial(String newSerial) {
+        this.serial = Objects.requireNonNull(newSerial, "serial");
+    }
+
+    /** Moves the robot to another store, and takes the company of that store. */
+    public void moveTo(Store newStore) {
+        this.store = Objects.requireNonNull(newStore, "store");
+        this.companyId = newStore.getCompanyId();
     }
 
     @Override
