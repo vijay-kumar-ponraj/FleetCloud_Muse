@@ -203,4 +203,15 @@ class UserServiceTest {
                 }))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    void logsEachChange() {
+        try (fleet.common.logging.CapturedLogs logs = new fleet.common.logging.CapturedLogs()) {
+            as(People.companyAdmin(), () -> service.create(new CreateUserRequest("u-9", "company_user", "co-1")));
+            as(People.companyAdmin(), () -> service.update("u-7", new UpdateUserRequest(null, false)));
+            assign(new AssignmentsRequest(Set.of(), Set.of("st-1")));
+
+            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly("[USER.CREATED]", "[USER.UPDATED]", "[USER.ASSIGNED]");
+        }
+    }
 }

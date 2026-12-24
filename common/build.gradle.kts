@@ -1,5 +1,6 @@
 plugins {
     id("fleet.java-conventions")
+    id("java-test-fixtures")
 }
 
 dependencies {
@@ -9,6 +10,9 @@ dependencies {
 
     implementation(libs.hibernate.core)
     implementation(libs.jackson.databind)
+
+    testFixturesImplementation(platform(libs.spring.boot.bom))
+    testFixturesImplementation(libs.logback.classic)
 
     testImplementation(libs.spring.boot.starter.data.jpa.test)
     testImplementation(libs.spring.boot.testcontainers)

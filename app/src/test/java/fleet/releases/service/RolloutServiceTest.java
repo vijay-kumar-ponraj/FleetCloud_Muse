@@ -1,5 +1,6 @@
 package fleet.releases.service;
 
+import fleet.common.logging.CapturedLogs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -439,5 +440,37 @@ class RolloutServiceTest extends DatabaseTest {
 
     private static FileRequest file(String path, String hash) {
         return new FileRequest(path, 10L, hash);
+    }
+
+    @Test
+    void logsTheStartAndTheStopOnFailures() {
+        addRobots(3);
+        try (CapturedLogs logs = new CapturedLogs()) {
+            long id = start().id();
+            report(id, inWave(id, 1).getFirst(), true);
+            inWave(id, 2).forEach(robot -> report(id, robot, false));
+
+            assertThat(logs.lines())
+                    .anyMatch(line -> line.startsWith("INFO [ROLLOUT.STARTED]"))
+                    .anyMatch(line -> line.startsWith("WARN [ROBOT.FAILED]"))
+                    .anyMatch(line -> line.startsWith("WARN [ROLLOUT.STOPPED_ON_FAILURES]")
+                            && line.contains("failed=\"2\"") && line.contains("wave=\"2\""));
+        }
+    }
+
+    @Test
+    void logsAnOperatorStopAndACompletion() {
+        try (CapturedLogs logs = new CapturedLogs()) {
+            long first = start().id();
+            asAdmin(() -> rollouts.stop(first));
+            long second = start().id();
+            report(second, "rb-1", true);
+            report(second, "rb-2", true);
+            report(second, "rb-3", true);
+
+            assertThat(logs.lines())
+                    .anyMatch(line -> line.startsWith("INFO [ROLLOUT.STOPPED]"))
+                    .anyMatch(line -> line.startsWith("INFO [ROLLOUT.COMPLETED]"));
+        }
     }
 }

@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.spring.boot.starter.security.oauth2.resource.server)
     runtimeOnly(libs.postgresql)
 
+    testImplementation(testFixtures(project(":common")))
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.boot.starter.security.test)

@@ -150,4 +150,18 @@ class RobotServiceTest {
                 }))
                 .isInstanceOf(ForbiddenException.class);
     }
+
+    @Test
+    void logsEachChange() {
+        try (fleet.common.logging.CapturedLogs logs = new fleet.common.logging.CapturedLogs()) {
+            as(People.admin(), () -> service.create(new CreateRobotRequest("rb-9", "st-1", "s-9")));
+            as(People.admin(), () -> service.update("rb-1", new UpdateRobotRequest("st-2", null)));
+            as(People.admin(), () -> {
+                service.delete("rb-1");
+                return null;
+            });
+
+            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly("[ROBOT.CREATED]", "[ROBOT.UPDATED]", "[ROBOT.DELETED]");
+        }
+    }
 }
