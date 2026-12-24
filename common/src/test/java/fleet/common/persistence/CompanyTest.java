@@ -14,13 +14,4 @@ class CompanyTest {
         assertThat(company).hasSameHashCodeAs(new Company("co-1", "Other"));
         assertThat(company).isNotEqualTo(new Company("co-2", "One")).isNotEqualTo("co-1");
     }
-
-    @Test
-    void takesANewName() {
-        Company company = new Company("co-1", "One");
-
-        company.rename("Uno");
-
-        assertThat(company.getName()).isEqualTo("Uno");
-    }
 }

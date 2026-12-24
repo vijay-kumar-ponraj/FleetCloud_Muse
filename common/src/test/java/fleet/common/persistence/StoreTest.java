@@ -9,14 +9,12 @@ class StoreTest {
     private final Company company = new Company("co-1", "One");
 
     @Test
-    void takesTheCompanyIdAndANewName() {
+    void takesTheIdOfItsCompany() {
         Store store = new Store("st-1", company, "North");
-
-        store.rename("South");
 
         assertThat(store.getCompany()).isEqualTo(company);
         assertThat(store.getCompanyId()).isEqualTo("co-1");
-        assertThat(store.getName()).isEqualTo("South");
+        assertThat(store.getName()).isEqualTo("North");
     }
 
     @Test

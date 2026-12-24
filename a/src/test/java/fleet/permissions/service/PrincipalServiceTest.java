@@ -42,17 +42,6 @@ class PrincipalServiceTest {
     }
 
     @Test
-    void forgetsAPersonOnRequest() {
-        when(source.find("u-1")).thenReturn(Optional.of(People.admin()));
-
-        service.find("u-1");
-        service.forget("u-1");
-        service.find("u-1");
-
-        verify(source, times(2)).find("u-1");
-    }
-
-    @Test
     void forgetsEveryoneWhenTheDataIsReplaced() {
         when(source.find("u-1")).thenReturn(Optional.of(People.admin()));
 

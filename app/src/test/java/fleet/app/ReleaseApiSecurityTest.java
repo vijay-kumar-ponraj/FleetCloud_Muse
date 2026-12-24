@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,5 +53,21 @@ class ReleaseApiSecurityTest extends DatabaseTest {
         mvc.perform(request(HttpMethod.valueOf(method), path)
                         .header("Authorization", "Bearer " + JsonPath.<String>read(body, "$.token")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void forbidsACompanyAdminToStartARollout() throws Exception {
+        String body = mvc.perform(post("/dev/login").contentType(APPLICATION_JSON).content("""
+                        {"user_id": "u-ca"}"""))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        mvc.perform(post("/api/v1/rollouts")
+                        .header("Authorization", "Bearer " + JsonPath.<String>read(body, "$.token"))
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {"release_id": "r-1", "start_at": "2026-01-01T00:00:00Z"}"""))
+                .andExpect(status().isForbidden());
     }
 }

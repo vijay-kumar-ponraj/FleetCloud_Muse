@@ -37,11 +37,11 @@ public class JdbcDataLoader implements DataLoader {
             @NotNull List<@NotNull @Valid StoreRecord> stores,
             @NotNull List<@NotNull @Valid RobotRecord> robots) {}
 
-    record CompanyRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name) {}
+    record CompanyRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) @Pattern(regexp = fleet.common.Constants.LINE_PATTERN) String name) {}
 
-    record StoreRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name) {}
+    record StoreRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) @Pattern(regexp = fleet.common.Constants.LINE_PATTERN) String name) {}
 
-    record RobotRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String storeId, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String serial) {}
+    record RobotRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String storeId, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.LINE_PATTERN) String serial) {}
 
     record UserRecord(
             @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id,

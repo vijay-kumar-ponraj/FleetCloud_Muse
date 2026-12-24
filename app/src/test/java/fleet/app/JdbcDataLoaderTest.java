@@ -91,7 +91,9 @@ class JdbcDataLoaderTest extends DatabaseTest {
                                 "[{\"id\": \"co-1\", \"name\": \"Twin\"}, {\"id\": \"co-1\""),
                         "duplicate company id co-1"),
                 Arguments.of(ORG.replace("\"One\"", "\"" + "x".repeat(201) + "\""), "companies[0].name"),
-                Arguments.of(ORG.replace("rb-1", "r".repeat(65)), "robots[0].id"));
+                Arguments.of(ORG.replace("rb-1", "r".repeat(65)), "robots[0].id"),
+                Arguments.of(ORG.replace("\"One\"", "\"One\\nTwo\""), "companies[0].name"),
+                Arguments.of(ORG.replace("\"serial\": \"s-1\"", "\"serial\": \"a\\nb\""), "robots[0].serial"));
     }
 
     @ParameterizedTest
