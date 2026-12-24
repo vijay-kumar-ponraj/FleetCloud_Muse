@@ -9,15 +9,14 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 ### Do
 
 - Start every change from an up to date `master` branch.
-- Name a branch `feature_name` for a feature and `patch_name` for a small fix, where `name` describes the change.
+- Name a branch `feature_name` for a feature, `bugfix_name` for a bug fix and `patch_name` for a small change, where `name` describes the change.
 - Commit with the configured git identity and write a clear message that says what changed and why.
-- Push the branch and stop there. The user raises the merge request, reviews it and merges it.
+- Push the branch and open a pull request against `master`. The user reviews it and merges it.
 
 ### Do not
 
 - Do not commit to `master`, push to `master` or merge into `master`.
-- Do not create or merge a merge request.
-- Do not add a `Co-Authored-By` line or any AI attribution.
+- Do not merge a pull request.
 - Do not commit anything from `data/` or `docs/private/`, or any `.DS_Store` file.
 - Do not force push unless the user asks for it.
 
@@ -33,9 +32,8 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 ### Do not
 
 - Do not add secrets, passwords or paid services.
-- Do not deploy to AWS or spend money.
+- Do not deploy to AWS.
 - Do not add a frontend.
-- Do not copy the text of the brief into the repository.
 - Do not claim that something works unless you have run it.
 
 ## Modules
