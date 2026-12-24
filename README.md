@@ -97,7 +97,7 @@ Given these known requirements, I felt adopting Spring Boot upfront was a reason
 
 Similarly, Hibernate simplifies relational persistence and dynamic authorization queries in Task A, while I retain JDBC for operations where direct SQL is more appropriate.
 
-I acknowledge the additional startup time and memory footprint, but I consider that an acceptable trade-off for development productivity, maintainability and extensibility.
+I acknowledge the additional startup time and memory footprint, but I consider that an acceptable trade-off for development productivity, maintainability and extensibility. If this were a permanent CLI app, I would have gone without springboot.
 
 ## What I would do next
 
