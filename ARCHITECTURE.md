@@ -52,7 +52,7 @@ flowchart LR
   cdn -->|"range requests"| robot
 ```
 
-The one service box runs the API, the heartbeat consumer, the offline detector, the alert sender and the rollout service.
+In this design, the one service box runs the API, the heartbeat consumer, the offline detector, the alert sender and the rollout service.
 
 ## Local system
 
@@ -70,13 +70,12 @@ flowchart LR
   end
 
   shell -->|"run one command"| app
-  shell -->|"HTTP requests"| app
   data -->|"read only mount at /data"| app
   schema -->|"run on first start"| db
   app --> db
 ```
 
-With arguments, the `app` container runs one command and exits without a web server. Logs go to a [file](#logging), so standard output holds only the answer. Command arguments are not read as Spring settings. Without arguments, the container serves the HTTP API, on the local machine only because the local login is not real.
+With arguments, the `app` container runs one command and exits without a web server. Logs go to a [file](#logging), so standard output holds only the answer. Command arguments are not read as Spring settings. Without arguments, the container stays up and serves no requests, so that `docker compose up` leaves a running system.
 
 The database keeps its files in memory, so each new container runs the current schema files. All data comes from `/data`. A named volume was rejected because an old schema would survive a schema change.
 
@@ -87,7 +86,7 @@ The database keeps its files in memory, so each new container runs the current s
 | `common/` | `common` | `fleet.common` | Shared entities, data file checks and interfaces |
 | `a/` | `permissions` | `fleet.permissions` | Permissions and users |
 | `b/` | `fleet-health` | `fleet.health` | Heartbeats, incidents and alerts |
-| `c/` | `releases` | `fleet.releases` | Release differences and rollouts |
+| `c/` | `releases` | `fleet.releases` | Release differences and rollout plans |
 | `app/` | `app` | `fleet.app` | Application start and command dispatch |
 
 ```mermaid
@@ -101,14 +100,14 @@ flowchart TD
   releases --> common
 ```
 
-Task modules depend only on `common`, and `app` connects them. A task module that must check access uses the interface in `common`, which `permissions` implements. Modules split their code into `domain`, `persistence`, `service`, `web` and `cli` packages as they need them. The `domain` package is plain Java.
+Task modules depend only on `common`, and `app` connects them. A task module that must check access uses the interface in `common`, which `permissions` implements. Modules split their code into `domain`, `persistence`, `service` and `cli` packages as they need them. The `domain` package is plain Java.
 
 ## Decisions
 
 | Decision | Reason | Rejected alternative |
 | --- | --- | --- |
 | Java 25 | It is a current long term support release | Java 21, which starts a new project one release behind |
-| Spring Boot 4 | It is the current major line for web, security and transactions | Spring Boot 3, which would soon need an upgrade |
+| Spring Boot 4 | It is the current major line for data access, validation and transactions | Spring Boot 3, which would soon need an upgrade |
 | Hibernate 7 | It supports filters that limit queries to a tenant | Plain JDBC, where every query repeats the tenant condition |
 | PostgreSQL | It is already in use through Aurora and has row-level security | DynamoDB, because the data and permission rules are relational |
 | A Hibernate filter and row-level security | The database still holds the company boundary if a query misses the filter | The filter alone, where one mistake exposes a customer |
@@ -118,14 +117,17 @@ Task modules depend only on `common`, and `app` connects them. A task module tha
 | Only the latest robot status in Aurora, raw heartbeats in S3 for 7 days | 10,000 robots produce about 86 million heartbeats a day | Storing every heartbeat in Aurora |
 | Unknown fields in data files are ignored | An extra field should not stop a command | Rejecting them |
 | No frontend | The HTTP API is enough for a web app | A status page inside this project |
+| No HTTP API is built locally | The brief lists no endpoint as a deliverable, and asks for commands | A local API with its own login, which widens the code to review and to secure |
 
 A caller with no companies is matched against a blank id, which no company may have, so that caller sees nothing.
 
 ## API design
 
+The API is a design and is not built. The rule on strictness already applies to data files.
+
 | Topic | Decision | Rejected alternative |
 | --- | --- | --- |
-| Versioning | Endpoints sit under `/api/v1`, except the local `/dev/login` | A version header, which is harder to log and to route |
+| Versioning | Endpoints sit under `/api/v1` | A version header, which is harder to log and to route |
 | Format | Plural resource names, snake case fields and UTC timestamps | Returning entities, which ties clients to the database |
 | Input | Validated at the edge, and unknown fields are rejected | Ignoring a mistyped field |
 | Strictness | A wrong type or a repeated field is rejected, in requests and data files | Converting it, which reads `7` as a success |
@@ -141,37 +143,29 @@ A list response holds `items` and `next_cursor`, which is null on the last page.
 
 Every log line goes to `logs/application-logs.txt`, and errors also go to standard error. In Compose the file sits in the `logs` volume. Command answers and error messages do not change.
 
-A line of the application reads `[PREFIX] message | name="value"`, with the request id and the caller in front. `FleetCloudLoggerStore` in `common` lists every line.
+A line of the application reads `[PREFIX] message | name="value"`. `FleetCloudLoggerStore` in `common` lists every line.
 
 | Prefix | Covers |
 | --- | --- |
-| `HTTP.REQUEST` | One line for each request, with method, path, status and duration |
-| `AUTH.`, `ACCESS.` | Local logins and refused requests |
-| `REQUEST.` | Why a request was rejected or failed |
-| `COMPANY.`, `STORE.`, `ROBOT.`, `USER.` | Changes and robot reports |
-| `RELEASE.`, `ROLLOUT.` | Releases and the life of a rollout |
 | `DATA.`, `COMMAND.` | Data loading and commands |
 
 | Decision | Reason | Rejected alternative |
 | --- | --- | --- |
-| A change is logged after its commit | A change that is rolled back was not made | Logging inside the transaction |
-| Values are quoted and kept on one line | A client cannot forge a line | Writing values as they arrive |
+| Values are quoted and kept on one line | A data file or an argument cannot forge a line | Writing values as they arrive |
 | A volume holds the file | The application user can write to it on every system | A folder of the host, which that user may not be able to write to |
 
 The file is not rotated. On AWS the lines would go to standard error and from there to CloudWatch, which handles retention and counts by prefix.
 
 ## Validation limits
 
-The brief gives the expected scale and no limits, so each limit below is set well above that scale. A request over a limit gets status 400, and a data file over a limit is refused.
+The brief gives the expected scale and no limits, so each limit below is set well above that scale. A data file over a limit is refused.
 
 | Value | Limit | Reason |
 | --- | --- | --- |
-| Request body | 16 MiB, else status 413 | Holds the largest release, and keeps one request from filling memory |
-| Page size | 1 to 200, default 50 | A page stays small |
-| Id | 1 to 64 characters of the id rule | Fits in a path and an index |
+| Id | 1 to 64 characters | Fits in a path and an index |
 | Name | 1 to 200 characters | Room for a full company or store name |
 
-A chunked body over the limit gets status 400, because it declares no length. The number of companies, stores, robots and users is not capped, because the business can outgrow the scale of the brief. The request rates of the brief are capacity targets, not limits for one client. Rate limiting belongs to API Gateway on AWS and is not built.
+The number of companies, stores, robots and users is not capped, because the business can outgrow the scale of the brief. The request rates of the brief are capacity targets, not limits for one client. Rate limiting belongs to API Gateway on AWS and is not built.
 
 ## Assumptions and open questions
 

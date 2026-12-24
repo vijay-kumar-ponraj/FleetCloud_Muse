@@ -58,16 +58,6 @@ public class Robot {
         return serial;
     }
 
-    public void changeSerial(String newSerial) {
-        this.serial = Objects.requireNonNull(newSerial, "serial");
-    }
-
-    /** Moves the robot to another store, and takes the company of that store. */
-    public void moveTo(Store newStore) {
-        this.store = Objects.requireNonNull(newStore, "store");
-        this.companyId = newStore.getCompanyId();
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof Robot robot && id.equals(robot.getId());

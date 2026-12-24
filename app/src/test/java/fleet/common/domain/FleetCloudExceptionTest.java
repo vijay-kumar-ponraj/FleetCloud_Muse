@@ -17,10 +17,6 @@ class FleetCloudExceptionTest {
 
     static Stream<Arguments> exceptions() {
         return Stream.of(
-                Arguments.of(new NotFoundException("m"), ErrorKind.NOT_FOUND),
-                Arguments.of(new ForbiddenException("m"), ErrorKind.FORBIDDEN),
-                Arguments.of(new ConflictException("m"), ErrorKind.CONFLICT),
-                Arguments.of(new InvalidRequestException("m"), ErrorKind.INVALID_REQUEST),
                 Arguments.of(new UsageException("m"), ErrorKind.INVALID_REQUEST),
                 Arguments.of(new DataException("m", new IllegalStateException()), ErrorKind.INTERNAL));
     }

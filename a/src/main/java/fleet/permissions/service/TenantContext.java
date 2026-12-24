@@ -17,8 +17,4 @@ public class TenantContext {
     public Optional<Principal> current() {
         return principal.isBound() ? Optional.of(principal.get()) : Optional.empty();
     }
-
-    public Principal require() {
-        return current().orElseThrow(() -> new IllegalStateException("No person is bound to this work"));
-    }
 }

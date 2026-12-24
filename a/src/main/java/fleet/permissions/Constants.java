@@ -8,17 +8,8 @@ import java.time.Duration;
  */
 public final class Constants {
 
-    public static final String API_V1 = "/api/v1";
-    public static final int DEFAULT_PAGE_SIZE = 50;
-    public static final int MAX_PAGE_SIZE = 200;
-    public static final int MIN_PAGE_SIZE = 1;
-    /** Room for the longest id after it is encoded. */
-    public static final int MAX_CURSOR_LENGTH = 400;
-    public static final String NO_SUCH_RECORD = "No such record";
-    public static final String NOT_ALLOWED = "You may not change this record";
     public static final String ROLE_PATTERN = "admin|account_manager|company_admin|company_user";
 
-    public static final String ID_TAKEN = "That id is already in use";
     public static final String TASK = "a";
 
     private Constants() {}
@@ -46,13 +37,6 @@ public final class Constants {
         public static final String COMPANY_REQUIRED = "company_id is required for a company role";
 
         private JdbcDataLoader() {}
-    }
-
-    public static final class DevLoginController {
-
-        public static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
-
-        private DevLoginController() {}
     }
 
     public static final class PrincipalService {

@@ -14,7 +14,7 @@ public enum Role {
         return ADMIN == this || ACCOUNT_MANAGER == this;
     }
 
-    /** The form used in data files, the database and the API. */
+    /** The form used in data files, and the database. */
     public String text() {
         return name().toLowerCase(Locale.ROOT);
     }

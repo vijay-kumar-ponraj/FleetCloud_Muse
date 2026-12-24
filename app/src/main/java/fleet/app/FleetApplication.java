@@ -10,7 +10,7 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-/** With arguments, runs one command and exits. Without arguments, serves the HTTP API. */
+/** With arguments, runs one command and exits. Without arguments, stays up without serving requests. */
 @SpringBootApplication(scanBasePackages = "fleet")
 @ConfigurationPropertiesScan("fleet")
 @EntityScan("fleet")

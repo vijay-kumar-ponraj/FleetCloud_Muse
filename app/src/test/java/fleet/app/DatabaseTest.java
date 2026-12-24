@@ -4,7 +4,6 @@ import fleet.permissions.service.DataLoader;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -20,8 +19,7 @@ import org.testcontainers.utility.MountableFile;
             "spring.jpa.properties.hibernate.generate_statistics=true",
             "logging.level.org.hibernate.engine.internal.StatisticalLoggingSessionEventListener=warn"
         })
-@AutoConfigureMockMvc
-@ActiveProfiles({"test", "local"})
+@ActiveProfiles("test")
 public abstract class DatabaseTest {
 
     // One container for all database tests. Testcontainers removes it when the test run ends.
@@ -35,9 +33,6 @@ public abstract class DatabaseTest {
             .withCopyFileToContainer(
                     MountableFile.forHostPath("../b/db/schema.sql"),
                     "/docker-entrypoint-initdb.d/20-fleet-health.sql")
-            .withCopyFileToContainer(
-                    MountableFile.forHostPath("../c/db/schema.sql"),
-                    "/docker-entrypoint-initdb.d/30-releases.sql")
             .withCopyFileToContainer(
                     MountableFile.forHostPath("db/roles.sql"), "/docker-entrypoint-initdb.d/90-roles.sql");
 

@@ -17,29 +17,9 @@ public final class Constants {
     public static final String ID_PATTERN = "[A-Za-z0-9][A-Za-z0-9._-]*";
     /** Text on one line, with at least one character that is not a space. */
     public static final String LINE_PATTERN = "(?=.*\\S)\\P{Cc}*";
-    /** Any text that the database can store, which leaves out the zero character. */
-    public static final String STORABLE_PATTERN = "[^\\x00]*";
 
     public static final int MAX_ID_LENGTH = 64;
     public static final int MAX_NAME_LENGTH = 200;
-
-    public static final class FleetCloudLogger {
-
-        /** Longer values are cut, so that one request cannot fill the log file. */
-        public static final int MAX_VALUE_LENGTH = 500;
-        public static final String CUT = "...";
-
-        private FleetCloudLogger() {}
-    }
-
-    public static final class PageCursor {
-
-        /** Changes when the content of a cursor changes, so that an old cursor is refused. */
-        public static final String VERSION = "v1";
-        public static final String INVALID = "The cursor is not valid for this list";
-
-        private PageCursor() {}
-    }
 
     public static final class TenantFilter {
 

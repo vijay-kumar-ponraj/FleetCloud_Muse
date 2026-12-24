@@ -45,10 +45,6 @@ public class Company {
         return name;
     }
 
-    public void rename(String newName) {
-        this.name = Objects.requireNonNull(newName, "name");
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof Company company && id.equals(company.getId());

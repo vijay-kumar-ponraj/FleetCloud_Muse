@@ -9,7 +9,6 @@ import fleet.common.domain.ResourceType;
 import fleet.common.persistence.Company;
 import fleet.common.persistence.Robot;
 import fleet.common.persistence.Store;
-import fleet.permissions.domain.Role;
 import fleet.permissions.domain.Target;
 import fleet.permissions.persistence.CompanyRepository;
 import fleet.permissions.persistence.RobotRepository;
@@ -35,7 +34,7 @@ class JpaTargetLookupTest {
         when(stores.findById("st-1")).thenReturn(Optional.of(store));
         when(robots.findById("rb-1")).thenReturn(Optional.of(new Robot("rb-1", store, "s-1")));
         when(users.findById("u-1"))
-                .thenReturn(Optional.of(new UserAccount("u-1", Role.COMPANY_ADMIN, "co-1", true)));
+                .thenReturn(Optional.of(new UserAccount("u-1", "co-1")));
 
         assertThat(find(ResourceType.COMPANY, "co-1")).contains(Target.company("co-1"));
         assertThat(find(ResourceType.STORE, "st-1")).contains(Target.store("co-1", "st-1"));

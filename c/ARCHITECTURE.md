@@ -1,6 +1,6 @@
 # Task C: Releases
 
-See the [system architecture](../ARCHITECTURE.md). The `diff` and `plan` commands and the rollout service are built. The robot software, IoT Jobs, CloudFront and signing are a design.
+See the [system architecture](../ARCHITECTURE.md). The `diff` and `plan` commands are built, with the download window and stop rules that they and a rollout service share. The rollout service, robot software, IoT Jobs, CloudFront and signing are a design.
 
 ## Flow on AWS
 
@@ -49,10 +49,9 @@ Trusting the plan alone was rejected. A wave spans time zones, so some of its st
 | Files of a release | 1 to 20,000 | The brief has about 5,000 |
 | Release size | At most 20 GB | The brief has 2 GB, and a robot downloads about 40 GB in one night at 10 Mbps |
 | File path length | 1 to 512 characters | Deeper than any map or software tree |
-| Failure reason | At most 500 characters | A message, not a log |
-| Start time | Between the years 1970 and 9999 | The planner and the database can work with it |
+| Start time | Between the years 1970 and 9999 | The planner can work with it |
 
-The API and the data files follow the same rules for paths and sizes. The API and `c plan` follow the same rule for start times. Cleaning a bad path on the robot was rejected, because the signed manifest would then differ from what is installed.
+The data files follow the rules for paths and sizes, and `c plan` follows the rule for start times. Cleaning a bad path on the robot was rejected, because the signed manifest would then differ from what is installed.
 
 ## Store uplink
 
@@ -91,7 +90,7 @@ The output has the following form.
 
 ### Limits of the plan
 
-- The start times are the earliest possible ones. The rollout service also waits for the results of the previous wave.
+- The start times are the earliest possible ones. The rollout service would also wait for the results of the previous wave.
 - A first wave of one robot can never meet the minimum of two failures, so it cannot stop a rollout by itself. At 2,000 robots the first wave has 20.
 - The estimate ignores robots in other waves and other traffic in the store.
 
@@ -102,49 +101,10 @@ The output has the following form.
 | One rollout runs at a time | A robot never has two releases on the way | Several rollouts with overlapping robots |
 | A stopped rollout still records late results | A robot may already be downloading | Refusing them, which loses the failure reason |
 | A robot without a registered time zone is not included | Its window is unknown | Assuming UTC, which could download while the store is open |
-| Robot calls are made by an admin locally | Robots have no certificates here | A local robot login, which would invent a second identity scheme |
 
 A robot that never reports holds back the next wave, and the other robots of its store. An operator reports it as failed, or stops the rollout.
 
-## Schema
-
-The schema is in [`db/schema.sql`](db/schema.sql). It runs after the task B schema.
-
-| Table | Columns | Rules |
-| --- | --- | --- |
-| `releases` | Id, file count | Admin only |
-| `release_files` | Release id, path, size, sha256 | One row for each path |
-| `robot_releases` | Robot id, time zone, release id | One row for each robot |
-| `rollouts` | Release id, status, start time | One running rollout |
-| `rollout_robots` | Rollout id, robot id, wave, status, error | One row for each robot |
-
-### Keys
-
-| Table | Primary key | Foreign keys | Unique |
-| --- | --- | --- | --- |
-| `releases` | `id` | None | None |
-| `release_files` | `(release_id, path)` | `release_id` to `releases.id` | None |
-| `robot_releases` | `robot_id` | `(robot_id, company_id)` to `robots (id, company_id)`, `release_id` to `releases.id` | None |
-| `rollouts` | `id` | `release_id` to `releases.id` | `status` while it is `RUNNING` |
-| `rollout_robots` | `(rollout_id, robot_id)` | `rollout_id` to `rollouts.id`, `(robot_id, company_id)` to `robots (id, company_id)` | None |
-
-Every table has row level security. Loading the task A data again removes the robot rows of these tables.
-
-## HTTP API
-
-Every path below starts with `/api/v1` and is for admins only. The [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
-
-| Method and path | Purpose |
-| --- | --- |
-| `POST /releases`, `GET /releases/{id}` | Record a release and its files |
-| `PUT /robots/{robotId}/release-state` | Record the time zone and release of a robot |
-| `POST /rollouts` | Plan the waves and start a rollout |
-| `GET /rollouts/{id}`, `GET /rollouts/{id}/robots` | Progress |
-| `POST /rollouts/{id}/stop` | Stop a rollout |
-| `GET /rollouts/{id}/robots/{robotId}/files` | The files a robot may download now |
-| `POST /rollouts/{id}/robots/{robotId}/result` | The outcome of a robot |
-
-A refused download returns status 409 with the reason, such as the time the store closes. On AWS, robots receive jobs and report results through IoT Jobs, and the manifest is signed with KMS.
+The service stores releases and their files, the release and time zone of each robot, and each rollout with the status of its robots. Only admins can read or change them.
 
 ## Open question
 

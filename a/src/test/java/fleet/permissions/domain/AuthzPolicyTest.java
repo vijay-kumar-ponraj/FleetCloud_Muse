@@ -76,15 +76,7 @@ class AuthzPolicyTest {
     }
 
     @Test
-    void companyScopeLeavesOutRolesThatCannotReadCompanies() {
-        assertThat(policy.companyScope(People.companyUser())).isEqualTo(CompanyScope.NOTHING);
-        assertThat(policy.companyScope(People.managerOfStore())).isEqualTo(CompanyScope.NOTHING);
-        assertThat(policy.companyScope(People.companyAdmin())).isEqualTo(new CompanyScope(false, Set.of("co-1")));
-    }
-
-    @Test
     void anInactivePersonCanListNothing() {
-        assertThat(policy.companyScope(People.inactiveAdmin())).isEqualTo(CompanyScope.NOTHING);
         assertThat(policy.storeScope(People.inactiveAdmin())).isEqualTo(StoreScope.NOTHING);
     }
 }

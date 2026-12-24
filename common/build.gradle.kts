@@ -11,7 +11,6 @@ dependencies {
 
     implementation(libs.hibernate.core)
     implementation(libs.jackson.databind)
-    implementation(libs.spring.tx)
 
     testFixturesImplementation(platform(libs.spring.boot.bom))
     testFixturesImplementation(libs.logback.classic)

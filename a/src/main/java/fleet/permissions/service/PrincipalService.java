@@ -27,10 +27,6 @@ public class PrincipalService {
         return cache.get(userId, source::find);
     }
 
-    public void forget(String userId) {
-        cache.invalidate(userId);
-    }
-
     public void forgetAll() {
         cache.invalidateAll();
     }

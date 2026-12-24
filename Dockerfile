@@ -35,5 +35,4 @@ COPY --from=build /layers/spring-boot-loader/ ./
 COPY --from=build /layers/snapshot-dependencies/ ./
 COPY --from=build /layers/application/ ./
 USER fleet
-EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

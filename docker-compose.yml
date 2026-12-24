@@ -12,7 +12,6 @@ services:
       # Run once, in name order, when the database is created.
       - ./a/db/schema.sql:/docker-entrypoint-initdb.d/10-permissions.sql:ro
       - ./b/db/schema.sql:/docker-entrypoint-initdb.d/20-fleet-health.sql:ro
-      - ./c/db/schema.sql:/docker-entrypoint-initdb.d/30-releases.sql:ro
       - ./app/db/roles.sql:/docker-entrypoint-initdb.d/90-roles.sql:ro
     healthcheck:
       # Checking over TCP avoids the temporary server that runs while the database is first set up.
@@ -24,15 +23,9 @@ services:
   app:
     build: .
     image: fleet-app:local
-    environment:
-      # Enables the local login in place of Cognito.
-      SPRING_PROFILES_ACTIVE: local
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      # Only this machine can reach the API, because it has no authentication yet.
-      - "127.0.0.1:8080:8080"
     volumes:
       - ./data:/data:ro
       # Holds application-logs.txt, so that it outlives the containers of single commands.

@@ -6,8 +6,6 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.event.Level;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 class FleetCloudLoggerTest {
 
@@ -40,13 +38,6 @@ class FleetCloudLoggerTest {
     }
 
     @Test
-    void cutsAVeryLongValue() {
-        logger(Map.of("path", "x".repeat(600))).write();
-
-        assertThat(logs.lines().getFirst()).endsWith("x".repeat(500) + "...\"").doesNotContain("x".repeat(501));
-    }
-
-    @Test
     void doesNotChangeWhenTheCallerChangesTheMapLater() {
         Map<String, String> params = new java.util.HashMap<>(Map.of("id", "1"));
         FleetCloudLogger logger = logger(params);
@@ -54,28 +45,6 @@ class FleetCloudLoggerTest {
         params.put("id", "2");
 
         assertThat(logger.paramMap()).containsEntry("id", "1");
-    }
-
-    @Test
-    void writesAtOnceAfterCommitWhenThereIsNoTransaction() {
-        logger(Map.of()).writeAfterCommit();
-
-        assertThat(logs.lines()).hasSize(1);
-    }
-
-    @Test
-    void waitsForTheCommitOfATransaction() {
-        TransactionSynchronizationManager.initSynchronization();
-        try {
-            logger(Map.of()).writeAfterCommit();
-            assertThat(logs.lines()).isEmpty();
-
-            TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
-
-            assertThat(logs.lines()).hasSize(1);
-        } finally {
-            TransactionSynchronizationManager.clearSynchronization();
-        }
     }
 
     private static FleetCloudLogger logger(Map<String, String> params) {

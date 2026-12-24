@@ -6,18 +6,19 @@ The cloud service for a fleet of robots that photograph shop shelves. It covers 
 
 | Task | Done | Not done |
 | --- | --- | --- |
-| A, permissions | Design, schema, `check`, `visible` and an HTTP API with a local login | AWS setup with Cognito |
+| A, permissions | Design, schema, `check` and `visible` | HTTP API, login and AWS setup with Cognito |
 | B, fleet health | Design, schema and `replay` | Live heartbeat intake, detector, alert sending and status API |
-| C, releases | Design, `diff`, `plan`, schema and a rollout API with the download window and stop rule | Robot software, file storage, signing and IoT Jobs |
+| C, releases | Design, `diff`, `plan`, and the download window and stop rules | Rollout service, its schema, robot software, file storage, signing and IoT Jobs |
 
-Nothing is deployed to AWS, and no load test has been run.
+The application serves no HTTP API, because the brief lists no endpoint as a deliverable. Nothing is deployed to AWS, and no load test has been run.
 
 ## What I would do next
 
 1. Build the live part of task B: heartbeat intake, the detector, alert sending and the status API.
-2. Run load tests for 2,000 API requests a second and 1,000 heartbeats a second.
-3. Describe the AWS resources as code and connect Cognito.
-4. Serve release files from S3 and CloudFront with signed manifests, and send jobs through IoT Jobs.
+2. Build the HTTP API with Cognito login, on the permission rules that exist.
+3. Run load tests for 2,000 API requests a second and 1,000 heartbeats a second.
+4. Describe the AWS resources as code.
+5. Build the rollout service, serve release files from S3 and CloudFront with signed manifests, and send jobs through IoT Jobs.
 
 ## Run
 
@@ -43,7 +44,7 @@ docker compose run --rm app a check <user_id> <read|write> <company|store|robot|
 docker compose run --rm app a visible <user_id> robot
 ```
 
-`check` prints `allow` or `deny`. `visible` prints the robot ids that the user can see, sorted. Both reload the data of `data-a` into the database, which replaces changes made through the API.
+`check` prints `allow` or `deny`. `visible` prints the robot ids that the user can see, sorted. Both reload the data of `data-a` into the database.
 
 ### Task B
 
@@ -62,27 +63,16 @@ docker compose run --rm app c plan 2026-05-02T12:00:00Z
 
 `diff` prints the files to add, change and remove. `plan` prints the rollout waves and their UTC start times as JSON. See the [plan rules](c/ARCHITECTURE.md#plan-command).
 
-### HTTP API
-
-The API listens on `127.0.0.1:8080`. Load the data with any task A command, then ask for a token. This login exists for local use only.
-
-```bash
-curl -s -X POST http://localhost:8080/dev/login -H 'Content-Type: application/json' -d '{"user_id": "<user_id>"}'
-curl -s 'http://localhost:8080/api/v1/robots?limit=10' -H 'Authorization: Bearer <token>'
-```
-
-For the next page, send `next_cursor` back as the `cursor` parameter until it is null. See the [permission endpoints](a/ARCHITECTURE.md#http-api) and the [rollout endpoints](c/ARCHITECTURE.md#http-api), which need an admin token. A rollout refuses a download with status 409 while the store is open.
-
 ### Logs
 
 Logs are written to a file in the `logs` volume, not to the console. Errors appear in both.
 
 ```bash
 docker compose exec app tail -f logs/application-logs.txt
-docker compose exec app grep 'ROLLOUT\.' logs/application-logs.txt
+docker compose exec app grep 'DATA\.' logs/application-logs.txt
 ```
 
-The `exec` commands need the server to be running. See the [log prefixes](ARCHITECTURE.md#logging).
+The `exec` commands need the `app` container to be running. See the [log prefixes](ARCHITECTURE.md#logging).
 
 ### Stop
 

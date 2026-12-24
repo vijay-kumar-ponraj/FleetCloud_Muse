@@ -57,10 +57,6 @@ public class Store {
         return name;
     }
 
-    public void rename(String newName) {
-        this.name = Objects.requireNonNull(newName, "name");
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof Store store && id.equals(store.getId());
