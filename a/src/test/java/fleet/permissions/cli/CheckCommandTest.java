@@ -50,4 +50,16 @@ class CheckCommandTest {
                 .isInstanceOf(UsageException.class);
         verifyNoInteractions(loader);
     }
+
+    @Test
+    void rejectsABlankId() {
+        assertThatThrownBy(() -> command.run(List.of("u-1", "read", "robot", " "), new PrintStream(out)))
+                .isInstanceOf(UsageException.class);
+    }
+
+    @Test
+    void isTheCheckCommandOfTaskA() {
+        assertThat(command.task()).isEqualTo("a");
+        assertThat(command.name()).isEqualTo("check");
+    }
 }

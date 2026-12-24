@@ -1,5 +1,9 @@
 package fleet.permissions.service;
 
+import fleet.common.domain.ConflictException;
+import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
+import org.mockito.ArgumentMatchers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -117,5 +121,86 @@ class UserServiceTest {
 
     private <T> T as(Principal person, Supplier<T> work) {
         return context.callAs(person, work::get);
+    }
+
+    @Test
+    void listsAndReturnsUsers() {
+        when(users.findBy(ArgumentMatchers.<Specification<UserAccount>>any(), any())).thenReturn(List.of(member));
+
+        assertThat(as(People.companyAdmin(), () -> service.list(null, 5)).items()).hasSize(1);
+        assertThat(as(People.companyAdmin(), () -> service.get("u-7")).role()).isEqualTo("company_user");
+    }
+
+    @Test
+    void changesACompanyRoleAndClearsTheAssignments() {
+        assign(new AssignmentsRequest(Set.of(), Set.of("st-1")));
+
+        UpdateUserRequest promote = new UpdateUserRequest("company_admin", null);
+        as(People.companyAdmin(), () -> service.update("u-7", promote));
+
+        assertThat(member.getRole()).isEqualTo(Role.COMPANY_ADMIN);
+        assertThat(member.getStores()).isEmpty();
+    }
+
+    @Test
+    void keepsTheAssignmentsWhenTheRoleStaysTheSame() {
+        assign(new AssignmentsRequest(Set.of(), Set.of("st-1")));
+
+        as(People.companyAdmin(), () -> service.update("u-7", new UpdateUserRequest("company_user", null)));
+
+        assertThat(member.getStores()).hasSize(1);
+    }
+
+    @Test
+    void assignsCompaniesAndStoresToAnAccountManager() {
+        UserAccount manager = manager();
+        when(companies.existsById("co-1")).thenReturn(true);
+
+        as(People.admin(), () -> {
+            service.assign("u-am", new AssignmentsRequest(Set.of("co-1"), Set.of("st-3")));
+            return null;
+        });
+
+        assertThat(manager.getManagedCompanyIds()).containsExactly("co-1");
+        assertThat(manager.getManagedStores()).containsExactly(new AssignedStore("co-2", "st-3"));
+    }
+
+    @Test
+    void rejectsAssignmentsThatDoNotFitTheRoleOrDoNotExist() {
+        manager();
+
+        assertRejected("u-am", new AssignmentsRequest(Set.of("co-9"), Set.of()));
+        assertRejected("u-am", new AssignmentsRequest(Set.of(), Set.of("st-9")));
+        assertRejected("u-7", new AssignmentsRequest(Set.of("co-1"), Set.of()));
+        assertRejected("u-staff", new AssignmentsRequest(Set.of(), Set.of()));
+    }
+
+    @Test
+    void rejectsUnknownCompaniesAndTakenIds() {
+        CreateUserRequest unknown = new CreateUserRequest("u-9", "company_user", "co-9");
+        CreateUserRequest taken = new CreateUserRequest("u-7", "company_user", "co-1");
+        CreateUserRequest staffWithCompany = new CreateUserRequest("u-9", "admin", "co-1");
+        when(users.existsById("u-7")).thenReturn(true);
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(unknown)))
+                .isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(taken)))
+                .isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(staffWithCompany)))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
+    private UserAccount manager() {
+        UserAccount manager = new UserAccount("u-am", Role.ACCOUNT_MANAGER, null, true);
+        when(users.findById("u-am")).thenReturn(Optional.of(manager));
+        return manager;
+    }
+
+    private void assertRejected(String id, AssignmentsRequest request) {
+        assertThatThrownBy(() -> as(People.admin(), () -> {
+                    service.assign(id, request);
+                    return null;
+                }))
+                .isInstanceOf(InvalidRequestException.class);
     }
 }

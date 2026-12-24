@@ -40,15 +40,13 @@ class PrincipalFilter extends OncePerRequestFilter {
             problems.write(response, HttpStatus.UNAUTHORIZED);
             return;
         }
-        try {
-            context.<Void, Exception>callAs(person.get(), () -> {
+        context.<Void, ServletException>callAs(person.get(), () -> {
+            try {
                 chain.doFilter(request, response);
-                return null;
-            });
-        } catch (IOException | ServletException | RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ServletException(e);
-        }
+            } catch (IOException e) {
+                throw new ServletException(e);
+            }
+            return null;
+        });
     }
 }

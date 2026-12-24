@@ -71,4 +71,11 @@ class JsonDataTest {
     private void write(String name, String content) throws IOException {
         Files.writeString(root.resolve(name), content);
     }
+
+    @Test
+    void namesAMissingLinesFile() {
+        assertThatThrownBy(() -> new JsonData(root).readLines("absent.jsonl", Beat.class))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("absent.jsonl");
+    }
 }

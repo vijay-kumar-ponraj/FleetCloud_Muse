@@ -364,6 +364,23 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not share mutable state between tests.
 - Do not write a test without an assertion or a verification.
 
+## Code coverage
+
+Line coverage and branch coverage must each be at least 98 percent, measured with JaCoCo across all modules together. The build fails when either number is lower.
+
+### Do
+
+- Run `./gradlew clean test` before every push, and check both numbers in the report.
+- State both numbers in the pull request.
+- Read the report in `app/build/reports/jacoco/testCodeCoverageReport/html` and test the uncovered paths.
+- Add tests with each change, so that new code is covered when it is pushed.
+
+### Do not
+
+- Do not exclude classes or packages from the measurement without asking the user.
+- Do not lower the limit to make a build pass.
+- Do not write a test without a meaningful assertion only to raise the number.
+
 ## Writing style for Markdown
 
 ### Do

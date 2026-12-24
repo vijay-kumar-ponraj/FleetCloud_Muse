@@ -74,4 +74,26 @@ class StoreControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.company_id").exists());
     }
+
+    @Test
+    void listsAndCreatesStores() throws Exception {
+        when(service.list(null, 50)).thenReturn(new CursorPage<>(List.of(), null));
+        when(service.create(any())).thenReturn(new StoreResponse("st-9", "co-1", "x"));
+
+        mvc.perform(get("/api/v1/stores")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/stores").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "st-9", "company_id": "co-1", "name": "x"}"""))
+                .andExpect(header().string("Location", "/api/v1/stores/st-9"));
+    }
+
+    @Test
+    void renamesAStore() throws Exception {
+        when(service.rename(any(), any())).thenReturn(new StoreResponse("st-1", "co-1", "x"));
+
+        mvc.perform(patch("/api/v1/stores/st-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"name": "x"}"""))
+                .andExpect(jsonPath("$.name").value("x"));
+    }
 }

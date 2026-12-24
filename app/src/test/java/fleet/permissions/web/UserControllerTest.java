@@ -69,4 +69,19 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false));
     }
+
+    @Test
+    void listsReturnsAndCreatesUsers() throws Exception {
+        UserResponse user = new UserResponse("u-7", "company_user", "co-1", true);
+        when(service.list(null, 50)).thenReturn(new CursorPage<>(List.of(user), null));
+        when(service.get("u-7")).thenReturn(user);
+        when(service.create(any())).thenReturn(user);
+
+        mvc.perform(get("/api/v1/users")).andExpect(jsonPath("$.items[0].id").value("u-7"));
+        mvc.perform(get("/api/v1/users/u-7")).andExpect(jsonPath("$.company_id").value("co-1"));
+        mvc.perform(post("/api/v1/users").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "u-7", "role": "company_user", "company_id": "co-1"}"""))
+                .andExpect(header().string("Location", "/api/v1/users/u-7"));
+    }
 }

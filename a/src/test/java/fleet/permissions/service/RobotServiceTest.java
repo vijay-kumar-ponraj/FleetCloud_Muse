@@ -1,5 +1,12 @@
 package fleet.permissions.service;
 
+import static org.mockito.ArgumentMatchers.eq;
+import fleet.common.domain.ForbiddenException;
+import fleet.common.domain.Action;
+import fleet.common.domain.ConflictException;
+import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
+import org.mockito.ArgumentMatchers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -76,5 +83,71 @@ class RobotServiceTest {
 
     private <T> T as(Principal person, Supplier<T> work) {
         return context.callAs(person, work::get);
+    }
+
+    @Test
+    void listsAndReturnsRobots() {
+        when(robots.findBy(ArgumentMatchers.<Specification<Robot>>any(), any()))
+                .thenReturn(List.of(new Robot("rb-1", first, "s-1")));
+
+        assertThat(as(People.companyUser(), () -> service.list(null, 5)).items()).hasSize(1);
+        assertThat(as(People.companyUser(), () -> service.get("rb-1")).serial()).isEqualTo("s-1");
+    }
+
+    @Test
+    void movesARobotWithinTheCompany() {
+        UpdateRobotRequest move = new UpdateRobotRequest("st-2", null);
+
+        assertThat(as(People.companyAdmin(), () -> service.update("rb-1", move)).storeId()).isEqualTo("st-2");
+    }
+
+    @Test
+    void deletesARobotInAnAssignedStore() {
+        as(People.companyUser(), () -> {
+            service.delete("rb-1");
+            return null;
+        });
+
+        verify(robots).delete(any(Robot.class));
+    }
+
+    @Test
+    void reportsUnknownRecordsAsMissing() {
+        CreateRobotRequest request = new CreateRobotRequest("rb-9", "st-9", "s");
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.get("rb-9")))
+                .isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(request)))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void rejectsAnIdThatIsTaken() {
+        when(robots.existsById("rb-1")).thenReturn(true);
+        CreateRobotRequest request = new CreateRobotRequest("rb-1", "st-1", "s");
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(request)))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void forbidsAStoreAssignedManagerToMoveARobotOutOfTheirStore() {
+        UpdateRobotRequest move = new UpdateRobotRequest("st-2", null);
+
+        assertThatThrownBy(() -> as(People.managerOfStore(), () -> service.update("rb-1", move)))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void refusesToDeleteWhenThePolicyAllowsOnlyReading() {
+        AuthzPolicy readOnly = mock(AuthzPolicy.class);
+        when(readOnly.allows(any(), eq(Action.READ), any())).thenReturn(true);
+        RobotService service = new RobotService(robots, stores, entityManager, readOnly, context);
+
+        assertThatThrownBy(() -> as(People.admin(), () -> {
+                    service.delete("rb-1");
+                    return null;
+                }))
+                .isInstanceOf(ForbiddenException.class);
     }
 }

@@ -154,6 +154,8 @@ The tests run outside Docker. You need JDK 25, and Docker must be running becaus
 
 If Gradle does not find JDK 25, set `JAVA_HOME` to its folder.
 
+Every full test run also measures coverage with JaCoCo across all modules. The build fails when line coverage or branch coverage is below 98 percent. The report is written to `app/build/reports/jacoco/testCodeCoverageReport/html`. A run of selected tests with the `--tests` option is not checked.
+
 ## Design
 
 The [architecture document](ARCHITECTURE.md) describes the whole system and the decisions behind it. It links to the design of each task.

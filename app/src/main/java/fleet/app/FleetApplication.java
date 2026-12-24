@@ -25,7 +25,7 @@ public class FleetApplication {
         }
     }
 
-    private static int runCommand(List<String> arguments) {
+    static int runCommand(List<String> arguments) {
         SpringApplication application = new SpringApplication(FleetApplication.class);
         application.setWebApplicationType(WebApplicationType.NONE);
         application.setBannerMode(Banner.Mode.OFF);

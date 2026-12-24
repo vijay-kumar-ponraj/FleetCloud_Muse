@@ -1,5 +1,6 @@
 plugins {
     id("fleet.java-conventions")
+    id("fleet.coverage")
     alias(libs.plugins.spring.boot)
 }
 

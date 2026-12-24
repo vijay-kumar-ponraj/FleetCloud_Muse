@@ -1,5 +1,9 @@
 package fleet.permissions.service;
 
+import fleet.common.domain.ConflictException;
+import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
+import org.mockito.ArgumentMatchers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,5 +83,52 @@ class StoreServiceTest {
 
     private <T> T as(Principal person, Supplier<T> work) {
         return context.callAs(person, work::get);
+    }
+
+    @Test
+    void listsStores() {
+        when(stores.findBy(ArgumentMatchers.<Specification<Store>>any(), any())).thenReturn(List.of(store));
+
+        assertThat(as(People.companyAdmin(), () -> service.list(null, 5)).items())
+                .containsExactly(new StoreResponse("st-1", "co-1", "Main"));
+    }
+
+    @Test
+    void renamesAndDeletesAStoreOfTheOwnCompany() {
+        assertThat(as(People.companyAdmin(), () -> service.rename("st-1", new RenameRequest("x"))).name())
+                .isEqualTo("x");
+
+        delete(People.companyAdmin(), "st-1");
+
+        verify(stores).delete(store);
+    }
+
+    @Test
+    void forbidsACompanyUserToDeleteAStore() {
+        assertThatThrownBy(() -> delete(People.companyUser(), "st-1")).isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void forbidsAStoreAssignedManagerToCreateAStore() {
+        CreateStoreRequest request = new CreateStoreRequest("st-9", "co-1", "New");
+
+        assertThatThrownBy(() -> as(People.managerOfStore(), () -> service.create(request)))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void rejectsAnIdThatIsTaken() {
+        when(stores.existsById("st-1")).thenReturn(true);
+        CreateStoreRequest request = new CreateStoreRequest("st-1", "co-1", "New");
+
+        assertThatThrownBy(() -> as(People.admin(), () -> service.create(request)))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    private void delete(Principal person, String id) {
+        as(person, () -> {
+            service.delete(id);
+            return null;
+        });
     }
 }
