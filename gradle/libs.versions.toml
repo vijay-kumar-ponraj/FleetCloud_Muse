@@ -5,6 +5,8 @@ spring-boot = "4.2.1"
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 # The versions of the libraries below come from the Spring Boot BOM.
 hibernate-core = { module = "org.hibernate.orm:hibernate-core" }
+spring-context = { module = "org.springframework:spring-context" }
+spring-boot = { module = "org.springframework.boot:spring-boot" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
