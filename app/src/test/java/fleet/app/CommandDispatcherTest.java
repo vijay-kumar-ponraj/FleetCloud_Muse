@@ -1,6 +1,12 @@
 package fleet.app;
 
-import fleet.common.logging.CapturedLogs;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import fleet.common.logging.FleetCloudLogger;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.slf4j.LoggerFactory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -20,6 +26,20 @@ class CommandDispatcherTest {
 
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
     private final ByteArrayOutputStream err = new ByteArrayOutputStream();
+
+    private final Logger logger = (Logger) LoggerFactory.getLogger(FleetCloudLogger.class);
+    private final ListAppender<ILoggingEvent> logged = new ListAppender<>();
+
+    @BeforeEach
+    void recordTheLog() {
+        logged.start();
+        logger.addAppender(logged);
+    }
+
+    @AfterEach
+    void stopRecording() {
+        logger.detachAppender(logged);
+    }
 
     @Test
     void passesTheRemainingArgumentsToTheNamedCommand() {
@@ -121,14 +141,12 @@ class CommandDispatcherTest {
         Command broken = command("b", "replay", (arguments, stream) -> {
             throw new fleet.common.json.DataException("bad file");
         });
-        try (CapturedLogs logs = new CapturedLogs()) {
-            run(List.of(check, broken), "a", "check");
-            run(List.of(check, broken), "b", "replay");
-            run(List.of(check, broken), "z", "z");
+        run(List.of(check, broken), "a", "check");
+        run(List.of(check, broken), "b", "replay");
+        run(List.of(check, broken), "z", "z");
 
-            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly(
-                    "[COMMAND.RUN]", "[COMMAND.DATA_REFUSED]", "[COMMAND.RUN]", "[COMMAND.UNKNOWN]");
-        }
+        assertThat(logLines()).map(line -> line.split(" ")[1]).containsExactly(
+                "[COMMAND.RUN]", "[COMMAND.DATA_REFUSED]", "[COMMAND.RUN]", "[COMMAND.UNKNOWN]");
         assertThat(text(err)).contains("bad file");
         assertThat(text(out)).isEqualTo("ran");
     }
@@ -138,10 +156,15 @@ class CommandDispatcherTest {
         Command broken = command("a", "check", (arguments, stream) -> {
             throw new IllegalStateException("boom");
         });
-        try (CapturedLogs logs = new CapturedLogs()) {
-            assertThatThrownBy(() -> run(List.of(broken), "a", "check")).hasMessage("boom");
+        assertThatThrownBy(() -> run(List.of(broken), "a", "check")).hasMessage("boom");
 
-            assertThat(logs.lines()).anyMatch(line -> line.startsWith("ERROR [COMMAND.FAILED]"));
-        }
+        assertThat(logLines()).anyMatch(line -> line.startsWith("ERROR [COMMAND.FAILED]"));
+    }
+
+    /** Each line as its level and text. */
+    private List<String> logLines() {
+        return logged.list.stream()
+                .map(event -> event.getLevel() + " " + event.getFormattedMessage())
+                .toList();
     }
 }
