@@ -5,9 +5,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.PropertyNamingStrategies;
@@ -39,24 +40,24 @@ public final class JsonData {
     /** Reads a JSON Lines file, keeping the order of the lines. */
     public <T> List<T> readLines(String file, Class<T> type) {
         Path path = folder.resolve(file);
-        List<T> values = new ArrayList<>();
-        try (BufferedReader reader = Files.newBufferedReader(path)) {
-            int number = 0;
-            for (String line = reader.readLine(); line != null; line = reader.readLine()) {
-                number++;
-                if (line.isBlank()) {
-                    continue;
-                }
-                try {
-                    values.add(mapper.readValue(line, type));
-                } catch (JacksonException e) {
-                    throw new DataException(Constants.JsonData.CANNOT_READ + path + " at line " + number, e);
-                }
-            }
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(path);
         } catch (IOException e) {
             throw new DataException(Constants.JsonData.CANNOT_READ + path, e);
         }
-        return List.copyOf(values);
+        return IntStream.range(0, lines.size())
+                .filter(index -> !lines.get(index).isBlank())
+                .mapToObj(index -> parseLine(path, index + 1, lines.get(index), type))
+                .collect(Collectors.toUnmodifiableList());
+    }
+
+    private <T> T parseLine(Path path, int number, String line, Class<T> type) {
+        try {
+            return mapper.readValue(line, type);
+        } catch (JacksonException e) {
+            throw new DataException(Constants.JsonData.CANNOT_READ + path + " at line " + number, e);
+        }
     }
 
     private <T> T readValue(String file, JavaType type) {

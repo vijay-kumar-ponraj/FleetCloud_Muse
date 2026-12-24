@@ -19,7 +19,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @ActiveProfiles("test")
 @Testcontainers
-class TenantEntitiesTest {
+class TenantFilterTest {
 
     @Container
     @ServiceConnection
