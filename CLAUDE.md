@@ -1,0 +1,223 @@
+# CLAUDE.md
+
+These rules are mandatory for all work in this repository. If a task cannot be done without breaking a rule, stop and ask the user before you write anything. Only the user can change a rule, and the change belongs in this file.
+
+The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the architecture file of each task. The assignment brief takes priority over the design. If they disagree, follow the brief and tell the user.
+
+## Git workflow
+
+### Do
+
+- Start every change from an up to date `master` branch.
+- Name a branch `feature_name` for a feature and `patch_name` for a small fix, where `name` describes the change.
+- Commit with the configured git identity and write a clear message that says what changed and why.
+- Push the branch and stop there. The user raises the merge request, reviews it and merges it.
+
+### Do not
+
+- Do not commit to `master`, push to `master` or merge into `master`.
+- Do not create or merge a merge request.
+- Do not add a `Co-Authored-By` line or any AI attribution.
+- Do not commit anything from `data/` or `docs/private/`, or any `.DS_Store` file.
+- Do not force push unless the user asks for it.
+
+## Project boundaries
+
+### Do
+
+- Start with `docker compose up --build` from a clean clone, with no manual step.
+- Run every command as `docker compose run --rm app <task> <command>` and print the output in the required format.
+- Read the data pack from `/data`.
+- Record each new decision in the relevant architecture file, with its reason and the rejected alternative.
+
+### Do not
+
+- Do not add secrets, passwords or paid services.
+- Do not deploy to AWS or spend money.
+- Do not add a frontend.
+- Do not copy the text of the brief into the repository.
+- Do not claim that something works unless you have run it.
+
+## Modules
+
+| Folder | Module | Java package |
+| --- | --- | --- |
+| `common/` | `common` | `fleet.common` |
+| `a/` | `permissions` | `fleet.permissions` |
+| `b/` | `fleet-health` | `fleet.health` |
+| `c/` | `releases` | `fleet.releases` |
+| `app/` | `app` | `fleet.app` |
+
+### Do
+
+- Split each task module into `domain`, `persistence`, `service`, `web` and `cli` packages.
+- Keep the `domain` package as plain Java.
+- Let task modules depend only on `common`, and let `app` connect them.
+- Check access from another module through the interface in `common`.
+
+### Do not
+
+- Do not let one task module depend on another.
+- Do not import Spring or Hibernate in a `domain` package.
+- Do not rename the folders `a/`, `b/` and `c/` or the command arguments.
+
+## Java 25
+
+### Do
+
+- Use records for immutable values and data transfer objects.
+- Use sealed types, enums and exhaustive switch expressions for fixed sets of cases.
+- Use `Instant` for points in time, and use `LocalDateTime` with a `ZoneId` for store local time.
+- Inject a `Clock` wherever the current time matters.
+- Close resources with try-with-resources.
+- Return an empty collection or an `Optional` instead of `null`.
+
+### Do not
+
+- Do not use preview or incubator features.
+- Do not use `Optional` for fields or parameters.
+- Do not catch `Exception` or `Throwable` broadly, and never swallow an exception.
+- Do not call `Instant.now()` or `LocalDateTime.now()` without a clock.
+- Do not use `java.util.Date` or `Calendar`.
+- Do not keep mutable static state.
+
+## Spring Boot 4
+
+### Do
+
+- Use constructor injection with final fields.
+- Put `@Transactional` on public service methods, and use read only transactions for reads.
+- Keep controllers thin and validate every request body.
+- Expose records from controllers, never entities.
+- Return errors as `ProblemDetail`.
+- Group settings in `@ConfigurationProperties` records.
+- Use Jackson 3, whose core packages start with `tools.jackson`.
+- Use `@MockitoBean` in Spring tests.
+
+### Do not
+
+- Do not use field injection.
+- Do not call a `@Transactional` method from the same class and expect a new transaction.
+- Do not assume that a checked exception rolls a transaction back.
+- Do not set `spring.jpa.open-in-view` to `true`.
+- Do not use `@MockBean`, because Spring Boot 4 removed it.
+- Do not use `javax` packages where `jakarta` packages exist.
+
+## Hibernate 7
+
+### Do
+
+- Set `spring.jpa.hibernate.ddl-auto` to `validate`, because the SQL files own the schema.
+- Map associations as lazy, including `@ManyToOne` and `@OneToOne`.
+- Load related data on purpose with a fetch join or an entity graph.
+- Use `persist`, `merge` and `remove`.
+- Use bound parameters in every query.
+- Batch bulk writes and clear the persistence context between batches.
+- Base `equals` and `hashCode` of an entity on a stable identifier.
+
+### Do not
+
+- Do not use eager fetching.
+- Do not build a query by joining strings with input values.
+- Do not use removed features such as `Session.save`, `Session.update` or `@Where`.
+- Do not use Lombok `@Data` on an entity.
+- Do not cascade removal across company, store and robot.
+- Do not enable the second level cache, because it can serve stale access data.
+
+## Tenant isolation and permissions
+
+### Do
+
+- Keep every permission rule in `AuthzPolicy`.
+- Protect tenant data with both the Hibernate filter and PostgreSQL row-level security.
+- Set `applyToLoadByKey` on the filter definition, because lookups by id otherwise skip the filter.
+- Set the allowed companies with `set_config` at the start of each transaction, with the third argument `true`.
+- Connect the API as the role `app_rw`, which is not a superuser and cannot bypass row-level security.
+- Answer `deny` for an unknown user, an inactive user or an unknown target.
+- Answer with status 404 for a record that the caller cannot read.
+- Cache the user details for at most 30 seconds after they are written to the cache.
+
+### Do not
+
+- Do not rely on the Hibernate filter for native queries or bulk statements, because it does not apply to them.
+- Do not use the owner connection outside the data loader.
+- Do not read the role or the active flag from the token.
+- Do not expire the permission cache by last access.
+- Do not enable `POST /dev/login` outside the local profile.
+
+## Fleet health
+
+### Do
+
+- Treat a robot as offline after 60 seconds without a heartbeat, and set `offline_at` to 60 seconds after the last one.
+- Send at most one alert for a group of outages separated by less than 10 minutes online.
+- Hold back an alert during a maintenance window, and send it at the end if the robot is still offline.
+- Keep only the latest robot status, incidents and alerts in PostgreSQL.
+- Save an alert as a row before sending it.
+- Take a database advisory lock so that only one instance runs the detector.
+
+### Do not
+
+- Do not store raw heartbeats in PostgreSQL.
+- Do not move the last seen time backwards.
+
+## Releases
+
+### Do
+
+- Verify the manifest signature and every file hash before a robot switches releases.
+- Download only between 22:00 and 07:00 store local time.
+- Stop a rollout when more than 5 percent of a wave and at least 2 robots fail.
+
+## Command line
+
+### Do
+
+- Write only the answer to standard output, and write logs to standard error.
+- Exit after the command without starting a web server.
+- Sort output so that the same input always gives the same result.
+
+## Build
+
+### Do
+
+- Use Gradle with the Kotlin DSL and the committed wrapper, in version 9.1 or later.
+- Declare dependency versions in `gradle/libs.versions.toml`, and let the Spring Boot BOM manage the versions it covers.
+- Use a multi-stage Docker build.
+- Define the compose services `db` and `app`, and do not publish the database port.
+- Add a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar` when you add the wrapper.
+
+### Do not
+
+- Do not add Maven files.
+
+## Testing
+
+### Do
+
+- Write a failing test before the code that makes it pass.
+- Test domain rules without Spring or a database.
+- Run integration tests with the `test` profile against PostgreSQL in Testcontainers.
+- Test row-level security on its own, with the Hibernate filter turned off.
+- Test the boundaries of every time rule, including daylight saving changes.
+
+### Do not
+
+- Do not replace PostgreSQL with H2 or another in memory database.
+- Do not delete, skip or weaken a test to make a build pass.
+- Do not use sleeps to wait for time to pass. Use a test clock.
+
+## Writing style for Markdown
+
+### Do
+
+- Write clear and complete sentences in plain English, including in bullet points.
+- Keep architecture files limited to architecture decisions and designs.
+- Use one H1 per file, language tags on code blocks and relative links between files.
+- Check links, anchors and Mermaid diagrams before you commit.
+
+### Do not
+
+- Do not use em dashes, en dashes or a hyphen as punctuation.
+- Do not put build order, task planning or other implementation plans in architecture files.
+- Do not use inline HTML.
