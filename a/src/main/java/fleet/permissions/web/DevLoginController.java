@@ -1,5 +1,7 @@
 package fleet.permissions.web;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.permissions.Constants;
 import jakarta.validation.Valid;
 import java.time.Clock;
@@ -29,6 +31,7 @@ public class DevLoginController {
 
     @PostMapping("/dev/login")
     public TokenResponse login(@RequestBody @Valid LoginRequest request) {
+        FleetCloudLoggerStore.TOKEN_ISSUED.log(Map.of("user_id", request.userId()));
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(request.userId())

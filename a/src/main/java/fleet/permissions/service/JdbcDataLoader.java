@@ -1,5 +1,6 @@
 package fleet.permissions.service;
 
+import fleet.common.logging.FleetCloudLoggerStore;
 import jakarta.validation.constraints.Size;
 import fleet.common.json.CheckedData;
 import fleet.common.json.JsonData;
@@ -17,8 +18,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -32,7 +31,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 public class JdbcDataLoader implements DataLoader {
 
-    private static final Logger LOG = LoggerFactory.getLogger(JdbcDataLoader.class);
 
     record Org(
             @NotNull List<@NotNull @Valid CompanyRecord> companies,
@@ -148,7 +146,7 @@ public class JdbcDataLoader implements DataLoader {
                         "INSERT INTO user_stores (user_id, company_id, store_id) VALUES (?, ?, ?)",
                         user.id(), store.companyId(), storeId);
             } else {
-                LOG.warn("Skipped the assignment of store {} to user {}", storeId, user.id());
+                FleetCloudLoggerStore.DATA_ASSIGNMENT_SKIPPED.log(Map.of("target_user_id", user.id(), "store_id", storeId));
             }
         }
         for (String companyId : user.scope().companies()) {
@@ -157,7 +155,8 @@ public class JdbcDataLoader implements DataLoader {
                 jdbc.update(
                         "INSERT INTO am_companies (user_id, company_id) VALUES (?, ?)", user.id(), companyId);
             } else {
-                LOG.warn("Skipped the assignment of company {} to user {}", companyId, user.id());
+                FleetCloudLoggerStore.DATA_ASSIGNMENT_SKIPPED.log(
+                        Map.of("target_user_id", user.id(), "company_id", companyId));
             }
         }
     }

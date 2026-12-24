@@ -128,4 +128,15 @@ class CompanyServiceTest {
         assertThatThrownBy(() -> as(People.admin(), () -> service.rename("co-1", new RenameRequest("x"))))
                 .isInstanceOf(ForbiddenException.class);
     }
+
+    @Test
+    void logsEachChange() {
+        try (fleet.common.logging.CapturedLogs logs = new fleet.common.logging.CapturedLogs()) {
+            as(People.admin(), () -> service.create(new CreateCompanyRequest("co-9", "Nine")));
+            when(companies.findById("co-1")).thenReturn(Optional.of(new Company("co-1", "One")));
+            as(People.admin(), () -> service.rename("co-1", new RenameRequest("Uno")));
+
+            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly("[COMPANY.CREATED]", "[COMPANY.RENAMED]");
+        }
+    }
 }

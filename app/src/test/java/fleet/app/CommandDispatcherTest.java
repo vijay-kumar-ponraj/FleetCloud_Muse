@@ -1,5 +1,6 @@
 package fleet.app;
 
+import fleet.common.logging.CapturedLogs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -112,5 +113,35 @@ class CommandDispatcherTest {
 
         assertThat(status).isEqualTo(2);
         assertThat(text(err)).contains("none yet");
+    }
+
+    @Test
+    void logsACommandThatRanAndOneThatWasRefused() {
+        Command check = command("a", "check", (arguments, stream) -> stream.print("ran"));
+        Command broken = command("b", "replay", (arguments, stream) -> {
+            throw new fleet.common.json.DataException("bad file");
+        });
+        try (CapturedLogs logs = new CapturedLogs()) {
+            run(List.of(check, broken), "a", "check");
+            run(List.of(check, broken), "b", "replay");
+            run(List.of(check, broken), "z", "z");
+
+            assertThat(logs.lines()).map(line -> line.split(" ")[1]).containsExactly(
+                    "[COMMAND.RUN]", "[COMMAND.DATA_REFUSED]", "[COMMAND.RUN]", "[COMMAND.UNKNOWN]");
+        }
+        assertThat(text(err)).contains("bad file");
+        assertThat(text(out)).isEqualTo("ran");
+    }
+
+    @Test
+    void logsAnUnexpectedFailureAndPassesItOn() {
+        Command broken = command("a", "check", (arguments, stream) -> {
+            throw new IllegalStateException("boom");
+        });
+        try (CapturedLogs logs = new CapturedLogs()) {
+            assertThatThrownBy(() -> run(List.of(broken), "a", "check")).hasMessage("boom");
+
+            assertThat(logs.lines()).anyMatch(line -> line.startsWith("ERROR [COMMAND.FAILED]"));
+        }
     }
 }

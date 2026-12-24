@@ -35,3 +35,8 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./data:/data:ro
+      # Holds application-logs.txt, so that it outlives the containers of single commands.
+      - logs:/app/logs
+
+volumes:
+  logs:

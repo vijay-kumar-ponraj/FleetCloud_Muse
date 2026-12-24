@@ -1,5 +1,7 @@
 package fleet.permissions.service;
 
+import java.util.Map;
+import fleet.common.logging.FleetCloudLoggerStore;
 import fleet.common.domain.Action;
 import fleet.common.domain.ConflictException;
 import fleet.common.domain.ForbiddenException;
@@ -65,6 +67,7 @@ public class RobotService {
         }
         Robot robot = new Robot(request.id(), store, request.serial());
         entityManager.persist(robot);
+        FleetCloudLoggerStore.ROBOT_CREATED.logAfterCommit(Map.of("robot_id", robot.getId(), "store_id", request.storeId()));
         return response(robot);
     }
 
@@ -83,6 +86,7 @@ public class RobotService {
         if (request.serial() != null) {
             robot.changeSerial(request.serial());
         }
+        FleetCloudLoggerStore.ROBOT_UPDATED.logAfterCommit(Map.of("robot_id", id, "store_id", robot.getStore().getId()));
         return response(robot);
     }
 
@@ -91,6 +95,7 @@ public class RobotService {
         Robot robot = readable(id);
         requireWrite(target(robot));
         robots.delete(robot);
+        FleetCloudLoggerStore.ROBOT_DELETED.logAfterCommit(Map.of("robot_id", id));
     }
 
     private Robot readable(String id) {

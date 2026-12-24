@@ -28,4 +28,4 @@ fleet:
 
 logging:
   pattern:
-    level: "%5p [%X{request_id:-}]"
+    level: "%5p [%X{request_id:-}] [%X{user_id:-}]"
