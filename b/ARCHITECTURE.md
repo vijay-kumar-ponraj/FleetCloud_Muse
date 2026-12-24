@@ -21,7 +21,7 @@ flowchart LR
 
 ## Getting heartbeats in
 
-Each robot may publish only under its own identity, which its IoT policy enforces. The consumer reads heartbeats in batches, keeps the latest one for each robot and writes them with one bulk upsert. The last seen time is the time the server received the heartbeat, and it never moves backwards. Locally, `POST /api/v1/heartbeats` stands in for IoT Core and the queue.
+Each robot may publish only under its own identity, which its IoT policy enforces. The consumer reads heartbeats in batches, keeps the latest one for each robot and writes them with one bulk upsert. The last seen time is the time the server received the heartbeat, and it never moves backwards. The rule also sends every message to Firehose, which gathers them into larger files in S3 and keeps them for 7 days. A direct write from the rule to S3 was rejected because it makes one object for each heartbeat, about 86 million a day. The archive does not depend on the consumer, so a slow or broken consumer loses no raw data.
 
 ## Finding offline robots
 
@@ -36,17 +36,17 @@ The alert goes to the account manager of the store at the `offline_at` time. Two
 - Flapping incidents are grouped together when the robot was back online for less than 10 minutes between them, and each group gets at most one alert.
 - No alert is sent when `offline_at` falls inside a maintenance window, but an alert is sent at the end of the window if the robot is still offline.
 
-The detector saves each alert as a row before anything is sent. The alert sender then delivers the saved rows, so a failed delivery can be retried. A retry after a partial failure could send the same email twice. Locally, the sender only writes a log entry.
+The detector saves each alert as a row before anything is sent. The alert sender then delivers the saved rows, so a failed delivery can be retried. A retry after a partial failure could send the same email twice. A local sender would only write a log entry. It is not built.
 
 ## Keeping the status page live
 
 The status page asks `GET /api/v1/fleet/status` for one page of robots every 5 seconds. With 300 viewers this is about 60 requests a second, which needs no push channel.
 
-Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
+These endpoints are not built. Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
 
 | Method and path | Purpose |
 | --- | --- |
-| `POST /heartbeats` | Local heartbeat intake |
+| `POST /heartbeats` | Heartbeat intake for local use, in place of IoT Core and the queue |
 | `GET /fleet/status` | Current state of robots |
 | `GET /incidents` | Offline history |
 | `GET`, `POST`, `DELETE /maintenance-windows` | Planned maintenance |
