@@ -57,4 +57,12 @@ class DevLoginControllerTest {
         mvc.perform(post("/dev/login").contentType(APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void rejectsAUserIdThatIsNotAnId() throws Exception {
+        mvc.perform(post("/dev/login").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"user_id": "u\\u0000"}"""))
+                .andExpect(status().isBadRequest());
+    }
 }

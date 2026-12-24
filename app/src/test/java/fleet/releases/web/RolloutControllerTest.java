@@ -28,7 +28,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest
 @AutoConfigureMockMvc(addFilters = false)
-@ContextConfiguration(classes = {ReleaseWebTestApplication.class, RolloutController.class, ApiExceptionHandler.class})
+@ContextConfiguration(classes = {ReleaseWebTestApplication.class, RolloutController.class, ApiExceptionHandler.class,
+        fleet.app.JsonConfiguration.class})
 class RolloutControllerTest {
 
     private static final Instant TIME = Instant.parse("2030-05-02T12:00:00Z");
@@ -114,6 +115,34 @@ class RolloutControllerTest {
     @Test
     void rejectsAResultThatDoesNotSayWhetherItSucceeded() throws Exception {
         mvc.perform(post("/api/v1/rollouts/7/robots/rb-1/result").contentType(APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"+1000000000-01-01T00:00:00Z", "-000001-01-01T00:00:00Z", "1969-12-31T23:59:59Z"})
+    void rejectsAStartTimeOutOfRange(String startAt) throws Exception {
+        mvc.perform(post("/api/v1/rollouts").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"release_id": "r-9", "start_at": "%s"}""".formatted(startAt)))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsAControlCharacterInAFailureReason() throws Exception {
+        mvc.perform(post("/api/v1/rollouts/1/robots/rb-1/result").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"succeeded": false, "error": "a\\u0000b"}"""))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void doesNotReadANumberAsASuccess() throws Exception {
+        mvc.perform(post("/api/v1/rollouts/1/robots/rb-01/result").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"succeeded": 7}"""))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }

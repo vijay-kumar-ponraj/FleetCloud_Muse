@@ -128,6 +128,8 @@ A caller with no companies is matched against a blank id, which no company may h
 | Versioning | Endpoints sit under `/api/v1`, except the local `/dev/login` | A version header, which is harder to log and to route |
 | Format | Plural resource names, snake case fields and UTC timestamps | Returning entities, which ties clients to the database |
 | Input | Validated at the edge, and unknown fields are rejected | Ignoring a mistyped field |
+| Strictness | A wrong type or a repeated field is rejected, in requests and data files | Converting it, which reads `7` as a success |
+| Ids | Letters, digits, dots, underscores and hyphens, starting with a letter or digit | Any text, which breaks paths and `Location` headers |
 | Errors | Problem Details of RFC 9457, also from the security handlers | A custom error format |
 | Exceptions | All extend `FleetCloudException`, and one handler maps its error kind to a status | A handler for each exception, which is easy to forget |
 | Paging | A cursor and a limit, sorted by id, 50 by default and 200 at most | Page numbers, which skip or repeat records as data changes |

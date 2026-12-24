@@ -35,7 +35,7 @@ public final class PageCursor {
             throw new InvalidRequestException(Constants.PageCursor.INVALID);
         }
         String prefix = prefix(list);
-        if (!text.startsWith(prefix) || text.length() == prefix.length()) {
+        if (!text.startsWith(prefix) || text.length() == prefix.length() || text.indexOf(0) >= 0) {
             throw new InvalidRequestException(Constants.PageCursor.INVALID);
         }
         return text.substring(prefix.length());

@@ -12,7 +12,6 @@ public final class Constants {
     public static final int DEFAULT_PAGE_SIZE = 50;
     public static final int MAX_PAGE_SIZE = 200;
     public static final int MIN_PAGE_SIZE = 1;
-    public static final int MIN_ID_LENGTH = 1;
     public static final int MAX_ID_LENGTH = 64;
     public static final int MAX_NAME_LENGTH = 200;
     /** Room for the longest id after it is encoded. */

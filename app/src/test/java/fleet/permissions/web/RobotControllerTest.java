@@ -22,6 +22,8 @@ import fleet.common.domain.NotFoundException;
 import fleet.permissions.service.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -82,5 +84,38 @@ class RobotControllerTest {
                         .content("""
                                 {"serial": "s-2"}"""))
                 .andExpect(jsonPath("$.serial").value("s-2"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"two words", "a/b", "..", "-x"})
+    void rejectsAnIdThatCannotBePartOfAPath(String value) throws Exception {
+        mvc.perform(post("/api/v1/robots").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "%s", "store_id": "st-1", "serial": "s"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.id").exists());
+        verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "a\\u0000"})
+    void rejectsABlankSerialInAChange(String value) throws Exception {
+        mvc.perform(patch("/api/v1/robots/rb-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"serial": "%s"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.serial").exists());
+        verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    void rejectsAStoreThatIsNotAnIdInAChange(String value) throws Exception {
+        mvc.perform(patch("/api/v1/robots/rb-1").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"store_id": "%s"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.store_id").exists());
+        verifyNoInteractions(service);
     }
 }

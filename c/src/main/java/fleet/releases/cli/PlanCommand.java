@@ -1,5 +1,6 @@
 package fleet.releases.cli;
 
+import fleet.releases.domain.StartTimes;
 import fleet.common.cli.Command;
 import fleet.common.cli.UsageException;
 import fleet.releases.Constants;
@@ -44,6 +45,9 @@ public class PlanCommand implements Command {
             throw new UsageException(Constants.PlanCommand.USAGE);
         }
         Instant start = parse(arguments.get(Constants.PlanCommand.START_POSITION));
+        if (!StartTimes.isSupported(start)) {
+            throw new UsageException(Constants.PlanCommand.USAGE);
+        }
         out.print(mapper.writeValueAsString(new Plan(service.plan(start))) + "\n");
     }
 

@@ -71,6 +71,24 @@ class ReleaseControllerTest {
         {"id": "r-9", "files": [{"path": "a", "size": -1, "sha256": "HASH"}]}""",
         """
         {"id": "r-9", "files": [{"path": "a", "size": 1, "sha256": "xyz"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "../x", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "/etc/passwd", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a//b", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a/./b", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a/..", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a/", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a\\\\b", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a\\u0000", "size": 1, "sha256": "HASH"}]}""",
+        """
+        {"id": "r-9", "files": [{"path": "a", "size": 9223372036854775807, "sha256": "HASH"}]}""",
     })
     void rejectsAnInvalidRelease(String body) throws Exception {
         mvc.perform(post("/api/v1/releases").contentType(APPLICATION_JSON).content(body.replace("HASH", HASH)))

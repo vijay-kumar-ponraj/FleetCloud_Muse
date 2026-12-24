@@ -40,6 +40,16 @@ A store is closed from 22:00 to 07:00 local time. The end belongs to the open ho
 
 Trusting the plan alone was rejected. A wave spans time zones, so some of its stores are open when it starts.
 
+## Input limits
+
+| Input | Rule | Reason |
+| --- | --- | --- |
+| File path | Relative, with no `.` or `..` part, backslash or control character | A release cannot write outside its folder on a robot |
+| File size | At most 10 GB | The sizes of a release add up without overflow |
+| Start time | Between the years 1970 and 9999 | The planner and the database can work with it |
+
+The API and the data files follow the same rules for paths and sizes. The API and `c plan` follow the same rule for start times. Cleaning a bad path on the robot was rejected, because the signed manifest would then differ from what is installed.
+
 ## Store uplink
 
 A store has about 20 Mbps, shared with the shop. Each robot is limited to 10 Mbps, and the robots of a store download one at a time, in id order. A robot gets its files only when no earlier robot of its store is still waiting in the wave. A full release of 2 GB takes about 27 minutes for each robot, so a night has room for about 19 full downloads in one store. Letting all robots download together was rejected because they would take the whole uplink.
