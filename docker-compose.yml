@@ -12,6 +12,7 @@ services:
       # Run once, in name order, when the database is created.
       - ./a/db/schema.sql:/docker-entrypoint-initdb.d/10-permissions.sql:ro
       - ./b/db/schema.sql:/docker-entrypoint-initdb.d/20-fleet-health.sql:ro
+      - ./c/db/schema.sql:/docker-entrypoint-initdb.d/30-releases.sql:ro
       - ./app/db/roles.sql:/docker-entrypoint-initdb.d/90-roles.sql:ro
     healthcheck:
       # Checking over TCP avoids the temporary server that runs while the database is first set up.

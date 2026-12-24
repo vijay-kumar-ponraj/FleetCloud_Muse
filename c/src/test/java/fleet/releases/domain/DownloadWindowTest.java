@@ -27,6 +27,29 @@ class DownloadWindowTest {
 
     @ParameterizedTest
     @CsvSource({
+        "2026-05-02T21:59:59Z, UTC, false",
+        "2026-05-02T22:00:00Z, UTC, true",
+        "2026-05-03T06:59:59Z, UTC, true",
+        "2026-05-03T07:00:00Z, UTC, false",
+        "2026-05-02T13:00:00Z, Asia/Tokyo, true",
+    })
+    void isOpenOnlyWhileTheStoreIsClosed(Instant instant, ZoneId zone, boolean open) {
+        assertThat(window.isOpen(instant, zone)).isEqualTo(open);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-05-02T22:00:00Z, UTC, 2026-05-03T07:00:00Z",
+        "2026-05-03T06:00:00Z, UTC, 2026-05-03T07:00:00Z",
+        // Clocks go forward in this night.
+        "2026-03-08T04:00:00Z, America/New_York, 2026-03-08T11:00:00Z",
+    })
+    void closesWhenTheStoreOpensAgain(Instant instant, ZoneId zone, Instant closes) {
+        assertThat(window.closesAt(instant, zone)).isEqualTo(closes);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
         "2026-05-02T22:00:00Z, PT1H, UTC, 2026-05-02T23:00:00Z",
         // Ends exactly as the store opens.
         "2026-05-03T06:00:00Z, PT1H, UTC, 2026-05-03T07:00:00Z",

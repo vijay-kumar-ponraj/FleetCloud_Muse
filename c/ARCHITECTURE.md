@@ -1,6 +1,6 @@
 # Task C: Releases
 
-See the [system architecture](../ARCHITECTURE.md). The `diff` and `plan` commands are built. Delivery to robots is a design.
+See the [system architecture](../ARCHITECTURE.md). The `diff` and `plan` commands and the rollout service are built. The robot software, IoT Jobs, CloudFront and signing are a design.
 
 ## Flow on AWS
 
@@ -19,11 +19,30 @@ flowchart LR
 
 ## Delivery and safety
 
-- The robot downloads only the files whose hashes differ from the files it already has.
-- The robot checks the signature of the manifest and the hash of every file.
-- A broken download resumes with an HTTP range request.
-- The robot stages the new files and then switches in one step, so a failed update keeps the old release.
-- The rollout stops when more than 5 percent of a wave fails and at least 2 robots have failed.
+| Requirement | How it is met |
+| --- | --- |
+| Only changed files are sent | The service lists only content that the robot does not hold |
+| Every file is verified | The robot checks the signature of the manifest and the sha256 of every file |
+| A broken download resumes | The robot continues each file with an HTTP range request |
+| A release goes out in waves | A wave starts only after every robot of the waves before it has reported |
+| A rollout stops on failures | It stops when more than 5 percent of a wave and at least 2 robots fail |
+| Downloads only while the store is closed | The service and the robot both check the window |
+
+The robot stages the new files and switches in one step, so a failed update keeps the old release.
+
+## Download window
+
+A store is closed from 22:00 to 07:00 local time. The end belongs to the open hours.
+
+- The service gives a robot its file list only inside the window, and checks again for every page. The response says when the window closes.
+- The robot stops at that time and resumes the next night. It checks its own clock too, because a download link outlives the check.
+- The plan counts only hours inside the window when it estimates when a wave ends.
+
+Trusting the plan alone was rejected. A wave spans time zones, so some of its stores are open when it starts.
+
+## Store uplink
+
+A store has about 20 Mbps, shared with the shop. Each robot is limited to 10 Mbps, and the robots of a store download one at a time, in id order. A robot gets its files only when no earlier robot of its store is still waiting in the wave. A full release of 2 GB takes about 27 minutes for each robot, so a night has room for about 19 full downloads in one store. Letting all robots download together was rejected because they would take the whole uplink.
 
 ## Difference command
 
@@ -58,35 +77,51 @@ The output has the following form.
 
 ### Limits of the plan
 
-- The start times are the earliest possible ones. The rollout service must also wait for the results of the previous wave before it starts the next.
+- The start times are the earliest possible ones. The rollout service also waits for the results of the previous wave.
 - A first wave of one robot can never meet the minimum of two failures, so it cannot stop a rollout by itself. At 2,000 robots the first wave has 20.
 - The estimate ignores robots in other waves and other traffic in the store.
 
+## Rollout service
+
+| Decision | Reason | Rejected alternative |
+| --- | --- | --- |
+| One rollout runs at a time | A robot never has two releases on the way | Several rollouts with overlapping robots |
+| A stopped rollout still records late results | A robot may already be downloading | Refusing them, which loses the failure reason |
+| A robot without a registered time zone is not included | Its window is unknown | Assuming UTC, which could download while the store is open |
+| Robot calls are made by an admin locally | Robots have no certificates here | A local robot login, which would invent a second identity scheme |
+
+A robot that never reports holds back the next wave, and the other robots of its store. An operator reports it as failed, or stops the rollout.
+
 ## Schema
 
-The rollout service would keep the following tables. They are not created, because the two commands work in memory.
+The schema is in [`db/schema.sql`](db/schema.sql). It runs after the task B schema.
 
-| Table | Columns |
-| --- | --- |
-| `releases` | `id`, `created_at`, `manifest_sha256` |
-| `release_files` | `release_id`, `path`, `size`, `sha256` |
-| `rollouts` | `id`, `release_id`, `status`, `start_at` |
-| `rollout_robots` | `rollout_id`, `robot_id`, `wave`, `status`, `error` |
+| Table | Columns | Rules |
+| --- | --- | --- |
+| `releases` | Id, file count | Admin only |
+| `release_files` | Release id, path, size, sha256 | One row for each path |
+| `robot_releases` | Robot id, time zone, release id | One row for each robot |
+| `rollouts` | Release id, status, start time | One running rollout |
+| `rollout_robots` | Rollout id, robot id, wave, status, error | One row for each robot |
+
+Every table has row level security. Loading the task A data again removes the robot rows of these tables.
 
 ## HTTP API
 
-Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
+Every path below starts with `/api/v1` and is for admins only. The [API design](../ARCHITECTURE.md#api-design) covers errors, validation and paging.
 
-| Method and path | Access |
+| Method and path | Purpose |
 | --- | --- |
-| `POST /releases` | Admin |
-| `POST /rollouts` | Admin |
-| `GET /rollouts/{id}` | Admin |
-| `POST /rollouts/{id}/stop` | Admin |
-| `POST /rollouts/{id}/robots/{robotId}/result` | Robot |
+| `POST /releases`, `GET /releases/{id}` | Record a release and its files |
+| `PUT /robots/{robotId}/release-state` | Record the time zone and release of a robot |
+| `POST /rollouts` | Plan the waves and start a rollout |
+| `GET /rollouts/{id}`, `GET /rollouts/{id}/robots` | Progress |
+| `POST /rollouts/{id}/stop` | Stop a rollout |
+| `GET /rollouts/{id}/robots/{robotId}/files` | The files a robot may download now |
+| `POST /rollouts/{id}/robots/{robotId}/result` | The outcome of a robot |
 
-On AWS, robots report results through IoT Jobs. The result endpoint stands in for that path locally.
+A refused download returns status 409 with the reason, such as the time the store closes. On AWS, robots receive jobs and report results through IoT Jobs, and the manifest is signed with KMS.
 
 ## Open question
 
-How robots are authorized to download from CloudFront is not decided. Signed URLs placed in the job document are the likely answer.
+How robots are authorized to download from CloudFront is not decided. Signed URLs that expire when the window closes are the likely answer.
