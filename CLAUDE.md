@@ -165,6 +165,17 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Use bound parameters in every query.
 - Batch bulk writes and clear the persistence context between batches.
 - Base `equals` and `hashCode` of an entity on a stable identifier.
+- Use data transfer objects to carry data out of a service, and keep entities inside the transactional boundary.
+- Map entities to data transfer objects while the transaction is still open.
+- Select a data transfer object projection for read only queries that do not need whole entities.
+- Use `@Version` for optimistic locking on records that users can edit.
+- Change a loaded entity and let dirty checking write it, without a second save call.
+- Use `getReference` when only the identifier of an associated record is needed.
+- Call `persist` for a new entity with an assigned identifier, because a repository `save` runs `merge` and an extra query.
+- Store enums with `@Enumerated(EnumType.STRING)`.
+- Page large results in the database, and set `hibernate.query.fail_on_pagination_over_collection_fetch` to `true`.
+- Keep transactions short.
+- Check the number of queries in tests of list reads, to catch one query for each row.
 
 ### Do not
 
@@ -174,6 +185,12 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not use Lombok `@Data` on an entity.
 - Do not cascade removal across company, store and robot.
 - Do not enable the second level cache, because it can serve stale access data.
+- Do not return an entity from a service, and do not pass one to another thread.
+- Do not rely on lazy loading after the transaction ends, and do not set `hibernate.enable_lazy_load_no_trans`.
+- Do not call a remote service while a transaction is open.
+- Do not use `@ManyToMany`. Map the join table as its own entity.
+- Do not include lazy associations in `toString`, `equals` or `hashCode`.
+- Do not use an entity after a bulk statement without clearing the persistence context.
 
 ## Tenant isolation and permissions
 
