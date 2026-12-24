@@ -1,9 +1,7 @@
 package fleet.app;
 
-import fleet.common.domain.ConflictException;
-import fleet.common.domain.ForbiddenException;
-import fleet.common.domain.InvalidRequestException;
-import fleet.common.domain.NotFoundException;
+import fleet.common.domain.ErrorKind;
+import fleet.common.domain.FleetCloudException;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -31,24 +29,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-    @ExceptionHandler(NotFoundException.class)
-    ProblemDetail notFound(NotFoundException e) {
-        return problem(HttpStatus.NOT_FOUND, e.getMessage());
-    }
-
-    @ExceptionHandler(ForbiddenException.class)
-    ProblemDetail forbidden(ForbiddenException e) {
-        return problem(HttpStatus.FORBIDDEN, e.getMessage());
-    }
-
-    @ExceptionHandler(ConflictException.class)
-    ProblemDetail conflict(ConflictException e) {
-        return problem(HttpStatus.CONFLICT, e.getMessage());
-    }
-
-    @ExceptionHandler(InvalidRequestException.class)
-    ProblemDetail invalid(InvalidRequestException e) {
-        return problem(HttpStatus.BAD_REQUEST, e.getMessage());
+    /** Every custom exception of the project arrives here. */
+    @ExceptionHandler(FleetCloudException.class)
+    ProblemDetail expected(FleetCloudException e) {
+        HttpStatus status = switch (e.kind()) {
+            case INVALID_REQUEST -> HttpStatus.BAD_REQUEST;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case CONFLICT -> HttpStatus.CONFLICT;
+            case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        if (e.kind() == ErrorKind.INTERNAL) {
+            LOG.error("Internal failure", e);
+            return problem(status, Constants.ApiExceptionHandler.UNEXPECTED);
+        }
+        return problem(status, e.getMessage());
     }
 
     @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
