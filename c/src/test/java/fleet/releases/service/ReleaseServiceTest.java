@@ -141,4 +141,24 @@ class ReleaseServiceTest {
     private void write(String file, String content) throws IOException {
         Files.writeString(folder.resolve(file), content);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"../x", "/etc/passwd", "a//b"})
+    void refusesAFilePathThatLeavesTheReleaseFolder(String path) throws IOException {
+        write("data-c/releases/r-10.json", NEW.replace("bin/x", path));
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("r-10.json")
+                .hasMessageContaining("path");
+    }
+
+    @Test
+    void refusesAFileTooLargeToCount() throws IOException {
+        write("data-c/releases/r-10.json", NEW.replace("75000000", "9223372036854775807"));
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("size");
+    }
 }

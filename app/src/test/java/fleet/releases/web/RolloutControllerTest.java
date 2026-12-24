@@ -117,4 +117,23 @@ class RolloutControllerTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"+1000000000-01-01T00:00:00Z", "-000001-01-01T00:00:00Z", "1969-12-31T23:59:59Z"})
+    void rejectsAStartTimeOutOfRange(String startAt) throws Exception {
+        mvc.perform(post("/api/v1/rollouts").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"release_id": "r-9", "start_at": "%s"}""".formatted(startAt)))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsAControlCharacterInAFailureReason() throws Exception {
+        mvc.perform(post("/api/v1/rollouts/1/robots/rb-1/result").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"succeeded": false, "error": "a\\u0000b"}"""))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
 }

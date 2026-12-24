@@ -22,6 +22,8 @@ import fleet.common.domain.NotFoundException;
 import fleet.permissions.service.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -95,5 +97,16 @@ class StoreControllerTest {
                         .content("""
                                 {"name": "x"}"""))
                 .andExpect(jsonPath("$.name").value("x"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"two words", "a/b", "..", "-x"})
+    void rejectsAnIdThatCannotBePartOfAPath(String value) throws Exception {
+        mvc.perform(post("/api/v1/stores").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": "%s", "company_id": "co-1", "name": "One"}""".formatted(value)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.id").exists());
+        verifyNoInteractions(service);
     }
 }
