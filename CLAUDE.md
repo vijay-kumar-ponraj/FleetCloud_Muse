@@ -366,10 +366,18 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 ## Code coverage
 
+Line coverage and branch coverage must both stay above 98 percent, measured with JaCoCo across all modules together. This is the rule for every change. The build itself fails only at 95 percent or lower, so a passing build does not show that the rule is met.
+
+| Number | Meaning |
+| --- | --- |
+| Above 98 percent | Required before a push |
+| 95 to 98 percent | Build passes, but the change is not ready |
+| 95 percent or lower | Build fails |
+
 ### Do
 
-- Keep line coverage and branch coverage above 98 percent, measured with JaCoCo across all modules together.
-- Run `./gradlew clean test` to measure it. The build fails when either number is 95 percent or lower.
+- Run `./gradlew clean test` before every push, and check both numbers in the report.
+- State both numbers in the pull request.
 - Read the report in `app/build/reports/jacoco/testCodeCoverageReport/html` and test the uncovered paths.
 - Add tests with each change, so that new code is covered when it is pushed.
 
