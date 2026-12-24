@@ -34,7 +34,7 @@ public class RobotController {
     }
 
     @GetMapping("/{id}")
-    public RobotResponse get(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public RobotResponse get(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         return service.get(id);
     }
 
@@ -45,13 +45,13 @@ public class RobotController {
     }
 
     @PatchMapping("/{id}")
-    public RobotResponse update(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid UpdateRobotRequest request) {
+    public RobotResponse update(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid UpdateRobotRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public void delete(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         service.delete(id);
     }
 }

@@ -81,4 +81,15 @@ class RequestSizeFilterTest {
         request.setContent(body);
         return request;
     }
+
+    @Test
+    void behavesLikeTheStreamItCounts() throws Exception {
+        filter.doFilter(streaming(new byte[0]), response, (request, answer) -> {
+            ServletInputStream body = request.getInputStream();
+            assertThat(body.read()).isEqualTo(-1);
+            assertThat(body.isFinished()).isTrue();
+            assertThat(body.isReady()).isTrue();
+            assertThatThrownBy(() -> body.setReadListener(null)).isInstanceOf(UnsupportedOperationException.class);
+        });
+    }
 }

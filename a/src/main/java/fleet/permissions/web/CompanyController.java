@@ -34,7 +34,7 @@ public class CompanyController {
     }
 
     @GetMapping("/{id}")
-    public CompanyResponse get(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id) {
+    public CompanyResponse get(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id) {
         return service.get(id);
     }
 
@@ -45,7 +45,7 @@ public class CompanyController {
     }
 
     @PatchMapping("/{id}")
-    public CompanyResponse rename(@PathVariable @Size(max = Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid RenameRequest request) {
+    public CompanyResponse rename(@PathVariable @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @RequestBody @Valid RenameRequest request) {
         return service.rename(id, request);
     }
 }

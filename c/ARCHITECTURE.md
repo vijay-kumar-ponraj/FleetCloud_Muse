@@ -45,7 +45,11 @@ Trusting the plan alone was rejected. A wave spans time zones, so some of its st
 | Input | Rule | Reason |
 | --- | --- | --- |
 | File path | Relative, with no `.` or `..` part, backslash or control character | A release cannot write outside its folder on a robot |
-| File size | At most 10 GB | The sizes of a release add up without overflow |
+| File size | 0 to 10 GB | The sizes of a release add up without overflow |
+| Files of a release | 1 to 20,000 | The brief has about 5,000 |
+| Release size | At most 20 GB | The brief has 2 GB, and a robot downloads about 40 GB in one night at 10 Mbps |
+| File path length | 1 to 512 characters | Deeper than any map or software tree |
+| Failure reason | At most 500 characters | A message, not a log |
 | Start time | Between the years 1970 and 9999 | The planner and the database can work with it |
 
 The API and the data files follow the same rules for paths and sizes. The API and `c plan` follow the same rule for start times. Cleaning a bad path on the robot was rejected, because the signed manifest would then differ from what is installed.

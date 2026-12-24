@@ -1,5 +1,6 @@
 package fleet.permissions.service;
 
+import jakarta.validation.constraints.Size;
 import fleet.common.json.CheckedData;
 import fleet.common.json.JsonData;
 import fleet.permissions.Constants;
@@ -38,17 +39,17 @@ public class JdbcDataLoader implements DataLoader {
             @NotNull List<@NotNull @Valid StoreRecord> stores,
             @NotNull List<@NotNull @Valid RobotRecord> robots) {}
 
-    record CompanyRecord(@NotBlank String id, @NotBlank String name) {}
+    record CompanyRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name) {}
 
-    record StoreRecord(@NotBlank String id, @NotBlank String companyId, @NotBlank String name) {}
+    record StoreRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name) {}
 
-    record RobotRecord(@NotBlank String id, @NotBlank String storeId, @NotBlank String serial) {}
+    record RobotRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String storeId, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String serial) {}
 
     record UserRecord(
-            @NotBlank String id,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id,
             @NotNull @Pattern(regexp = Constants.ROLE_PATTERN, message = Constants.JdbcDataLoader.UNKNOWN_ROLE)
                     String role,
-            String companyId,
+            @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId,
             @Valid Scope scope,
             Boolean active) {
 
@@ -65,7 +66,9 @@ public class JdbcDataLoader implements DataLoader {
     }
 
     /** The assignments of a user. Either list may be absent. */
-    record Scope(List<@NotBlank String> companies, List<@NotBlank String> stores) {
+    record Scope(
+            @Size(max = Constants.MAX_ASSIGNED_COMPANIES) List<@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String> companies,
+            @Size(max = Constants.MAX_ASSIGNED_STORES) List<@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String> stores) {
 
         Scope {
             companies = Objects.requireNonNullElse(companies, List.of());

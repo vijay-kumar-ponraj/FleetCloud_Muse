@@ -1,5 +1,6 @@
 package fleet.health.service;
 
+import jakarta.validation.constraints.Size;
 import fleet.common.json.CheckedData;
 import fleet.common.json.JsonData;
 import fleet.health.Constants;
@@ -41,11 +42,11 @@ import org.springframework.stereotype.Service;
 public class ReplayService {
 
     record StoreRecord(
-            @NotBlank String id,
-            @NotBlank String companyId,
-            @NotBlank String name,
-            @NotBlank String accountManager,
-            @NotNull List<@NotNull @Valid WindowRecord> maintenance) {}
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String accountManager,
+            @NotNull @Size(max = Constants.MAX_MAINTENANCE_WINDOWS) List<@NotNull @Valid WindowRecord> maintenance) {}
 
     record WindowRecord(@NotNull LocalTime start, @NotNull LocalTime end) {
 
@@ -56,13 +57,13 @@ public class ReplayService {
     }
 
     record RobotRecord(
-            @NotBlank String id, @NotBlank String storeId, @NotBlank String serial, @NotNull ZoneId timeZone) {}
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String storeId, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String serial, @NotNull ZoneId timeZone) {}
 
     record HeartbeatRecord(
-            @NotBlank String robotId,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String robotId,
             @NotNull LocalDateTime at,
             @NotNull @Min(0) @Max(Constants.MAX_BATTERY) Integer battery,
-            @NotBlank String state) {}
+            @NotBlank @Size(max = Constants.MAX_STATE_LENGTH) String state) {}
 
     private final FleetHealthProperties properties;
     private final Validator validator;

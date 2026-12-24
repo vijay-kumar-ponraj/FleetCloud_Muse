@@ -24,6 +24,15 @@ public final class Constants {
         private LocalTokenConfig() {}
     }
 
+    public static final class RequestSizeFilter {
+
+        /** Room for a release of 20,000 files with the longest paths. */
+        public static final int MAX_BODY_BYTES = 16 * 1024 * 1024;
+        public static final String TOO_LARGE = "The request body is larger than the limit";
+
+        private RequestSizeFilter() {}
+    }
+
     public static final class RequestIdFilter {
 
         public static final String LOG_KEY = "request_id";

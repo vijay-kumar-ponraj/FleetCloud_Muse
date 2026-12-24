@@ -16,13 +16,15 @@ public final class Constants {
     public static final int DEFAULT_PAGE_SIZE = 50;
     public static final int MIN_PAGE_SIZE = 1;
     public static final int MAX_PAGE_SIZE = 200;
-    public static final int MAX_ID_LENGTH = 64;
     public static final int MAX_PATH_LENGTH = 512;
     /** Room for the longest path after it is encoded. */
     public static final int MAX_CURSOR_LENGTH = 3000;
     public static final int MAX_FILES = 20_000;
     /** Far above a real file, and low enough that the sizes of a release add up without overflow. */
     public static final long MAX_FILE_BYTES = 10_000_000_000L;
+    /** Ten times the release of the brief. A robot can still download it in one night. */
+    public static final long MAX_RELEASE_BYTES = 20_000_000_000L;
+    public static final String RELEASE_TOO_LARGE = "the files of a release add up to at most 20 GB";
     /** A relative path that stays inside the folder of the release. */
     public static final String FILE_PATH = "(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*/$)[^\\\\\\p{Cc}]+";
     public static final int MAX_ERROR_LENGTH = 500;

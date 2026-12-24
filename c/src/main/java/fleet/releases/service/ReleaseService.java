@@ -1,5 +1,9 @@
 package fleet.releases.service;
 
+import java.util.Objects;
+import fleet.releases.domain.ReleaseSize;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Max;
 import fleet.common.cli.UsageException;
 import fleet.common.json.CheckedData;
@@ -42,19 +46,28 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReleaseService {
 
-    record StoreRecord(@NotBlank String id, @NotBlank String companyId, @NotBlank String name) {}
+    record StoreRecord(@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id, @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String companyId, @NotBlank @Size(max = fleet.common.Constants.MAX_NAME_LENGTH) String name) {}
 
     record RobotRecord(
-            @NotBlank String id,
-            @NotBlank String storeId,
-            @NotBlank String serial,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String id,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String storeId,
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String serial,
             @NotNull ZoneId timeZone,
-            @NotBlank String release) {}
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String release) {}
 
-    record ReleaseRecord(@NotBlank String release, @NotNull List<@NotNull @Valid FileRecord> files) {}
+    record ReleaseRecord(
+            @NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) String release,
+            @NotNull @Size(max = Constants.MAX_FILES) List<@NotNull @Valid FileRecord> files) {
+
+        @AssertTrue(message = Constants.RELEASE_TOO_LARGE)
+        boolean isTotalSizeWithinLimit() {
+            return files == null
+                    || ReleaseSize.isWithinLimit(files.stream().filter(Objects::nonNull).map(FileRecord::size));
+        }
+    }
 
     record FileRecord(
-            @NotBlank @Pattern(regexp = Constants.FILE_PATH) String path,
+            @NotBlank @Size(max = Constants.MAX_PATH_LENGTH) @Pattern(regexp = Constants.FILE_PATH) String path,
             @NotNull @PositiveOrZero @Max(Constants.MAX_FILE_BYTES) Long size,
             @NotNull @Pattern(regexp = Constants.ReleaseService.SHA256) String sha256) {}
 

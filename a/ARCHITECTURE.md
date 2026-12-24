@@ -42,6 +42,16 @@ The token carries only the identity of the user. The role and the active flag co
 
 An unknown user, an inactive user or an unknown target always gets `deny`. The API answers with status 404 for a record that the caller cannot read, so that ids do not leak.
 
+## Validation limits
+
+The shared limits are in the [system design](../ARCHITECTURE.md#validation-limits). The API and the data files follow the same ones.
+
+| Value | Limit | Reason |
+| --- | --- | --- |
+| Companies assigned to a user | 0 to 1,000 | The brief has 300 companies |
+| Stores assigned to a user | 0 to 10,000 | The brief has 5,000 stores |
+| Serial | 1 to 64 characters on one line | As long as an id |
+
 ## Components
 
 | Component | Responsibility |

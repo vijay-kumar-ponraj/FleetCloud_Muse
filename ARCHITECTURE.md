@@ -137,6 +137,19 @@ A caller with no companies is matched against a blank id, which no company may h
 
 A list response holds `items` and `next_cursor`, which is null on the last page.
 
+## Validation limits
+
+The brief gives the expected scale and no limits, so each limit below is set well above that scale. A request over a limit gets status 400, and a data file over a limit is refused.
+
+| Value | Limit | Reason |
+| --- | --- | --- |
+| Request body | 16 MiB, else status 413 | Holds the largest release, and keeps one request from filling memory |
+| Page size | 1 to 200, default 50 | A page stays small |
+| Id | 1 to 64 characters of the id rule | Fits in a path and an index |
+| Name | 1 to 200 characters | Room for a full company or store name |
+
+A chunked body over the limit gets status 400, because it declares no length. The number of companies, stores, robots and users is not capped, because the business can outgrow the scale of the brief. The request rates of the brief are capacity targets, not limits for one client. Rate limiting belongs to API Gateway on AWS and is not built.
+
 ## Assumptions and open questions
 
 - The task schemas share one database. The task A script creates the given tables, and the task B script adds to them.

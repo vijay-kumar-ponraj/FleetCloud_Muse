@@ -191,4 +191,13 @@ class ReleaseServiceTest {
                 .isInstanceOf(DataException.class)
                 .hasMessageContaining("[0].id");
     }
+
+    @Test
+    void refusesAReleaseWithoutAFileList() throws IOException {
+        write("data-c/releases/r-10.json", "{\"release\": \"r-10\"}");
+
+        assertThatThrownBy(() -> service().plan(NOON))
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining("files");
+    }
 }

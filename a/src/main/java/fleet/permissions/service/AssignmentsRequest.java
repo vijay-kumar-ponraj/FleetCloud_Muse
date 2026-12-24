@@ -9,5 +9,5 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Set;
 
 public record AssignmentsRequest(
-        @NotNull Set<@NotBlank @Size(max = Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String> companyIds,
-        @NotNull Set<@NotBlank @Size(max = Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String> storeIds) {}
+        @NotNull @Size(max = Constants.MAX_ASSIGNED_COMPANIES) Set<@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String> companyIds,
+        @NotNull @Size(max = Constants.MAX_ASSIGNED_STORES) Set<@NotBlank @Size(max = fleet.common.Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String> storeIds) {}

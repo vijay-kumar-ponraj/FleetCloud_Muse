@@ -20,6 +20,9 @@ public final class Constants {
     /** Any text that the database can store, which leaves out the zero character. */
     public static final String STORABLE_PATTERN = "[^\\x00]*";
 
+    public static final int MAX_ID_LENGTH = 64;
+    public static final int MAX_NAME_LENGTH = 200;
+
     public static final class PageCursor {
 
         /** Changes when the content of a cursor changes, so that an old cursor is refused. */

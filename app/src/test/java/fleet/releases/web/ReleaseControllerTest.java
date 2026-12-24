@@ -125,4 +125,11 @@ class ReleaseControllerTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(registry);
     }
+
+    @Test
+    void namesAMissingFileList() throws Exception {
+        mvc.perform(post("/api/v1/releases").contentType(APPLICATION_JSON).content("{\"id\": \"r-9\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.files").exists());
+    }
 }

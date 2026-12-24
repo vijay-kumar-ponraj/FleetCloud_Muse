@@ -51,6 +51,18 @@ Every path below starts with `/api/v1`, and the [API design](../ARCHITECTURE.md#
 | `GET /incidents` | Offline history |
 | `GET`, `POST`, `DELETE /maintenance-windows` | Planned maintenance |
 
+## Validation limits
+
+The data files of the replay follow the [shared limits](../ARCHITECTURE.md#validation-limits) and these.
+
+| Value | Limit | Reason |
+| --- | --- | --- |
+| Battery | 0 to 100 | A percentage |
+| State | 1 to 32 characters | The states of the data are single words |
+| Maintenance windows of a store | 0 to 24, and each starts and ends at different times | Far more than one day needs |
+
+The number of heartbeats in a file is not capped, because the replay needs all of them.
+
 ## Replay command
 
 The `replay` command applies the rules to the files in `/data/data-b` in memory, without the database. The rules are plain Java in the `domain` package, so the live detector can use the same classes. The detector takes the instant up to which silence counts, which is the latest heartbeat in a replay and the clock in the live service.
