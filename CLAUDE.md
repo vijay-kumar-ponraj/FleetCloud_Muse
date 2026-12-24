@@ -128,10 +128,13 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Group settings in `@ConfigurationProperties` records.
 - Use Jackson 3, whose core packages start with `tools.jackson`.
 - Use `@MockitoBean` in Spring tests.
+- Run every validation and database operation that belongs to startup in a listener for `ApplicationStartedEvent`, which Spring publishes after all `@PostConstruct` methods have run and the context is ready.
+- Validate a data file completely before you change the database, and name the file and the problem when you refuse it.
 
 ### Do not
 
 - Do not use field injection.
+- Do not validate data or use the database in `@PostConstruct`, a constructor or a `@Bean` method. The `@Validated` check of a `@ConfigurationProperties` record is the exception.
 - Do not call a `@Transactional` method from the same class and expect a new transaction.
 - Do not assume that a checked exception rolls a transaction back.
 - Do not set `spring.jpa.open-in-view` to `true`.
