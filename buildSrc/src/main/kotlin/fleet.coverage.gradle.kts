@@ -4,8 +4,8 @@ plugins {
     `jacoco-report-aggregation`
 }
 
-// Coverage must stay above this share of lines and of branches. The aim is more than 0.98.
-val lowestAllowed = "0.9501".toBigDecimal()
+// The share of lines and of branches that must be covered at least.
+val lowestAllowed = "0.98".toBigDecimal()
 
 // The aggregation plugin registers this report for the tests of this module and of those it depends on.
 val report = tasks.named<JacocoReport>("testCodeCoverageReport") {
