@@ -105,9 +105,7 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 
 - Use constructor injection with final fields.
 - Put `@Transactional` on public service methods, and use read only transactions for reads.
-- Keep controllers thin and validate every request body.
-- Expose records from controllers, never entities.
-- Return errors as `ProblemDetail`.
+- Keep controllers thin, with all business rules in services.
 - Group settings in `@ConfigurationProperties` records.
 - Use Jackson 3, whose core packages start with `tools.jackson`.
 - Use `@MockitoBean` in Spring tests.
@@ -121,6 +119,56 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not use `@MockBean`, because Spring Boot 4 removed it.
 - Do not use `javax` packages where `jakarta` packages exist.
 
+## REST API
+
+### Do
+
+- Put every endpoint under `/api/v1`, except the local `/dev/login`.
+- Name resources with plural nouns, and use the HTTP method to express the action.
+- Use request and response records, with field names in snake case.
+- Write timestamps in ISO 8601 form in UTC.
+- Mark every request body with `@Valid`, and put constraint annotations on the record fields.
+- Put constraint annotations on path and query parameters, such as `@NotBlank`, `@Size` and `@Max`.
+- Reject unknown fields in request bodies.
+- Handle every exception in one `@RestControllerAdvice` class in `app`, which extends `ResponseEntityExceptionHandler`.
+- Return every error as `ProblemDetail` with the media type `application/problem+json`.
+- List each invalid field and the reason in a validation error.
+- Return the same `ProblemDetail` form from the Spring Security handlers for status 401 and 403, because the advice does not see those errors.
+- Return 201 with a `Location` header after a create, and 204 after a delete.
+- Return 400 for invalid input, 401 without a valid token, 403 for a write that is not allowed on a readable record, 404 for a missing or unreadable record and 409 for a conflict.
+- Page every list endpoint with a cursor and a limit, with a default of 50 and a maximum of 200.
+- Check permissions on every endpoint, and deny any path that has no explicit rule.
+- Make a repeated robot report or heartbeat safe to process twice.
+- Give each request an id, and write it to the logs and to error responses.
+- Test each endpoint for success, invalid input, a missing token and access by another company.
+
+### Do not
+
+- Do not expose entities in requests or responses.
+- Do not put verbs in resource paths, except for an action such as stopping a rollout.
+- Do not return status 200 for an error.
+- Do not put stack traces, SQL, class names or internal messages in a response.
+- Do not catch exceptions in controllers to build error responses.
+- Do not put `@Validated` on a controller class, because Spring validates controller parameters itself.
+- Do not change or remove a field in `v1` in a way that breaks a client. Add `/api/v2` for that.
+- Do not take the company of the caller from a request parameter or body.
+- Do not log tokens, request bodies with personal data or other secrets.
+
+## Validation
+
+### Do
+
+- Use Spring validation with `@Valid` and Jakarta constraint annotations wherever it can express the rule, with `spring-boot-starter-validation`.
+- Put `@Valid` on nested objects and on collection elements, so that they are validated too.
+- Write a custom constraint with a `ConstraintValidator`, or a Spring `Validator`, for a rule that built in annotations cannot express, such as one across several fields.
+- Put `@Validated` on `@ConfigurationProperties` records, so that the application fails at startup on a bad setting.
+- Validate records read from data files with the same annotations and a `Validator`.
+
+### Do not
+
+- Do not write manual `if` checks in a controller or service for a rule that a constraint can express.
+- Do not rely on `@Valid` for permission checks or rules that need the database, which belong in services.
+
 ## Hibernate 7
 
 ### Do
@@ -132,6 +180,17 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Use bound parameters in every query.
 - Batch bulk writes and clear the persistence context between batches.
 - Base `equals` and `hashCode` of an entity on a stable identifier.
+- Use data transfer objects to carry data out of a service, and keep entities inside the transactional boundary.
+- Map entities to data transfer objects while the transaction is still open.
+- Select a data transfer object projection for read only queries that do not need whole entities.
+- Use `@Version` for optimistic locking on records that users can edit.
+- Change a loaded entity and let dirty checking write it, without a second save call.
+- Use `getReference` when only the identifier of an associated record is needed.
+- Call `persist` for a new entity with an assigned identifier, because a repository `save` runs `merge` and an extra query.
+- Store enums with `@Enumerated(EnumType.STRING)`.
+- Page large results in the database, and set `hibernate.query.fail_on_pagination_over_collection_fetch` to `true`.
+- Keep transactions short.
+- Check the number of queries in tests of list reads, to catch one query for each row.
 
 ### Do not
 
@@ -141,6 +200,12 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not use Lombok `@Data` on an entity.
 - Do not cascade removal across company, store and robot.
 - Do not enable the second level cache, because it can serve stale access data.
+- Do not return an entity from a service, and do not pass one to another thread.
+- Do not rely on lazy loading after the transaction ends, and do not set `hibernate.enable_lazy_load_no_trans`.
+- Do not call a remote service while a transaction is open.
+- Do not use `@ManyToMany`. Map the join table as its own entity.
+- Do not include lazy associations in `toString`, `equals` or `hashCode`.
+- Do not use an entity after a bulk statement without clearing the persistence context.
 
 ## Tenant isolation and permissions
 
@@ -203,11 +268,24 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Declare dependency versions in `gradle/libs.versions.toml`, and let the Spring Boot BOM manage the versions it covers.
 - Use a multi-stage Docker build.
 - Define the compose services `db` and `app`, and do not publish the database port.
-- Add a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar` when you add the wrapper.
+- Keep a `.gitignore` exception for `gradle/wrapper/gradle-wrapper.jar`.
+- Update the wrapper with the `gradle wrapper` task, and commit all its files.
+- Use `implementation` for a dependency unless its types are part of the module interface, which needs `api`.
+- Declare repositories only in `settings.gradle.kts`.
+- Use the Java 25 toolchain in every module.
+- Run `./gradlew clean test` before you push.
+- Copy the build files before the sources in the Dockerfile, so that dependencies stay cached.
+- Run the application in the image as a user that is not root.
+- Pin base images to a specific version.
+- Keep `data/`, `docs/private/` and build output out of the Docker context with `.dockerignore`.
 
 ### Do not
 
 - Do not add Maven files.
+- Do not use dynamic or snapshot dependency versions.
+- Do not write dependency versions in module build scripts.
+- Do not use the `latest` image tag.
+- Do not copy the data pack or any secret into an image.
 
 ## Testing
 
@@ -224,6 +302,33 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not replace PostgreSQL with H2 or another in memory database.
 - Do not delete, skip or weaken a test to make a build pass.
 - Do not use sleeps to wait for time to pass. Use a test clock.
+
+## Unit tests
+
+### Do
+
+- Name a unit test class after the class it tests, followed by `Test`, such as `CompanyControllerTest` for `CompanyController`.
+- Put the test in the same package as the class, under `src/test/java`.
+- Name each test method after the behaviour it checks, such as `rejectsABlankId`.
+- Use JUnit Jupiter for tests and AssertJ for assertions.
+- Check one behaviour in each test, and arrange, act and assert in that order.
+- Make every test independent, so that tests pass alone and in any order.
+- Cover success, failure, empty input and boundary values.
+- Use parameterized tests when only the inputs and expected results differ.
+- Mock only the collaborators of the class under test, with Mockito.
+- Test a controller with `@WebMvcTest` and mock its services with `@MockitoBean`.
+- Assert the exception type and, where it matters to the caller, its message.
+- Add a test that fails before you fix a bug.
+
+### Do not
+
+- Do not mock the class under test, records or entities.
+- Do not load the whole application with `@SpringBootTest` in a unit test.
+- Do not use a real database, network or clock in a unit test.
+- Do not test private methods directly.
+- Do not put conditions or loops in a test to decide what it asserts.
+- Do not share mutable state between tests.
+- Do not write a test without an assertion or a verification.
 
 ## Writing style for Markdown
 
