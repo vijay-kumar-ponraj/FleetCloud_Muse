@@ -12,14 +12,6 @@ The cloud service for a fleet of robots that photograph shop shelves. It covers 
 
 The application serves no HTTP API, because the brief lists no endpoint as a deliverable. Nothing is deployed to AWS, and no load test has been run.
 
-## What I would do next
-
-1. Build the live part of task B: heartbeat intake, the detector, alert sending and the status API.
-2. Build the HTTP API with Cognito login, on the permission rules that exist.
-3. Run load tests for 2,000 API requests a second and 1,000 heartbeats a second.
-4. Describe the AWS resources as code.
-5. Build the rollout service, serve release files from S3 and CloudFront with signed manifests, and send jobs through IoT Jobs.
-
 ## Run
 
 You need Docker with Docker Compose version 2 or later. You do not need Java, secrets or paid services.
@@ -95,3 +87,23 @@ The build fails when line or branch coverage is below 98 percent. The report is 
 ## Design
 
 Start with the [system architecture](ARCHITECTURE.md), then read the designs for [permissions](a/ARCHITECTURE.md), [fleet health](b/ARCHITECTURE.md) and [releases](c/ARCHITECTURE.md).
+
+## Why SpringBoot and Hibernates?
+I generally avoid introducing technology unless there is a clear need for it. At the same time, I believe in being proactive when the future requirements are already evident.
+
+Although the current deliverable is a CLI application, the problem statement explicitly describes a larger cloud service involving HTTP APIs, authorization, fleet monitoring and release management. A significant part of Task C would also benefit from REST APIs for managing releases, initiating rollouts, tracking progress and handling failures.
+
+Given these known requirements, I felt adopting Spring Boot upfront was a reasonable architectural decision. It provides dependency injection, transaction management, configuration management and a straightforward path towards exposing REST APIs without significant restructuring later.
+
+Similarly, Hibernate simplifies relational persistence and dynamic authorization queries in Task A, while I retain JDBC for operations where direct SQL is more appropriate.
+
+I acknowledge the additional startup time and memory footprint, but I consider that an acceptable trade-off for development productivity, maintainability and extensibility.
+
+## What I would do next
+
+1. Build the live part of task B: heartbeat intake, the detector, alert sending and the status API.
+2. Build the HTTP API with Cognito login, on the permission rules that exist.
+3. Run load tests for 2,000 API requests a second and 1,000 heartbeats a second.
+4. Describe the AWS resources as code.
+5. Build the rollout service, serve release files from S3 and CloudFront with signed manifests, and send jobs through IoT Jobs.
+
