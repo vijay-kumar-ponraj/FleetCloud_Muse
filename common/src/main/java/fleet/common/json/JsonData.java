@@ -1,5 +1,6 @@
 package fleet.common.json;
 
+import fleet.common.Constants;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -49,11 +50,11 @@ public final class JsonData {
                 try {
                     values.add(mapper.readValue(line, type));
                 } catch (JacksonException e) {
-                    throw new DataException("Cannot read " + path + " at line " + number, e);
+                    throw new DataException(Constants.JsonData.CANNOT_READ + path + " at line " + number, e);
                 }
             }
         } catch (IOException e) {
-            throw new DataException("Cannot read " + path, e);
+            throw new DataException(Constants.JsonData.CANNOT_READ + path, e);
         }
         return List.copyOf(values);
     }
@@ -63,7 +64,7 @@ public final class JsonData {
         try (BufferedReader reader = Files.newBufferedReader(path)) {
             return mapper.readValue(reader, type);
         } catch (IOException | JacksonException e) {
-            throw new DataException("Cannot read " + path, e);
+            throw new DataException(Constants.JsonData.CANNOT_READ + path, e);
         }
     }
 }

@@ -1,5 +1,6 @@
 package fleet.common.persistence;
 
+import fleet.common.Constants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,7 +13,7 @@ import org.hibernate.annotations.Filter;
 
 @Entity
 @Table(name = "robots")
-@Filter(name = TenantFilter.NAME, condition = "company_id in (:companyIds)")
+@Filter(name = Constants.TenantFilter.NAME, condition = Constants.TenantFilter.COMPANY_ID_CONDITION)
 public class Robot {
 
     @Id
@@ -23,7 +24,7 @@ public class Robot {
     private Store store;
 
     /** Copied from the store, so that tenant rules need no join. */
-    @Column(name = "company_id")
+    @Column(name = Constants.COMPANY_ID_COLUMN)
     private String companyId;
 
     private String serial;

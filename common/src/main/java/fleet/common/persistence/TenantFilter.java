@@ -1,8 +1,8 @@
 package fleet.common.persistence;
 
+import fleet.common.Constants;
 import jakarta.persistence.EntityManager;
 import java.util.Collection;
-import java.util.List;
 import org.hibernate.Session;
 
 /**
@@ -11,18 +11,14 @@ import org.hibernate.Session;
  */
 public final class TenantFilter {
 
-    public static final String NAME = "tenant";
-    public static final String PARAMETER = "companyIds";
-
-    /** Hibernate cannot bind an empty list, so this id, which no company can have, stands for none. */
-    private static final List<String> NO_COMPANY = List.of("");
-
     private TenantFilter() {}
 
     /** Turns the filter on for the current persistence context. */
     public static void enable(EntityManager entityManager, Collection<String> companyIds) {
         entityManager.unwrap(Session.class)
-                .enableFilter(NAME)
-                .setParameterList(PARAMETER, companyIds.isEmpty() ? NO_COMPANY : companyIds);
+                .enableFilter(Constants.TenantFilter.NAME)
+                .setParameterList(
+                        Constants.TenantFilter.PARAMETER,
+                        companyIds.isEmpty() ? Constants.TenantFilter.NO_COMPANY : companyIds);
     }
 }

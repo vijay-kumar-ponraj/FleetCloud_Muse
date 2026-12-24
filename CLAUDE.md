@@ -79,6 +79,21 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not use `java.util.Date` or `Calendar`.
 - Do not keep mutable static state.
 
+## Constants
+
+### Do
+
+- Declare the constants of a module in one `Constants` class in the root package of that module, such as `fleet.common.Constants`.
+- Group the constants of a class in a static nested class of `Constants` with the same name as that class, such as `Constants.TenantFilter`.
+- Put a constant that several classes share at the top level of `Constants`.
+- Make a literal a constant when it repeats or must match another value.
+
+### Do not
+
+- Do not declare `static final` constants in other classes. Loggers and test fixtures are the exception.
+- Do not add an interface that only holds constants.
+- Do not make a constant of a value that can change between environments. Use a `@ConfigurationProperties` record.
+
 ## Spring Boot 4
 
 ### Do

@@ -1,5 +1,6 @@
 package fleet.common.persistence;
 
+import fleet.common.Constants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,17 +13,17 @@ import org.hibernate.annotations.Filter;
 
 @Entity
 @Table(name = "stores")
-@Filter(name = TenantFilter.NAME, condition = "company_id in (:companyIds)")
+@Filter(name = Constants.TenantFilter.NAME, condition = Constants.TenantFilter.COMPANY_ID_CONDITION)
 public class Store {
 
     @Id
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "company_id", insertable = false, updatable = false)
+    @JoinColumn(name = Constants.COMPANY_ID_COLUMN, insertable = false, updatable = false)
     private Company company;
 
-    @Column(name = "company_id")
+    @Column(name = Constants.COMPANY_ID_COLUMN)
     private String companyId;
 
     private String name;

@@ -1,5 +1,6 @@
 package fleet.common.persistence;
 
+import fleet.common.Constants;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -11,10 +12,10 @@ import org.hibernate.annotations.ParamDef;
 @Entity
 @Table(name = "companies")
 @FilterDef(
-        name = TenantFilter.NAME,
-        parameters = @ParamDef(name = TenantFilter.PARAMETER, type = String.class),
+        name = Constants.TenantFilter.NAME,
+        parameters = @ParamDef(name = Constants.TenantFilter.PARAMETER, type = String.class),
         applyToLoadByKey = true)
-@Filter(name = TenantFilter.NAME, condition = "id in (:companyIds)")
+@Filter(name = Constants.TenantFilter.NAME, condition = Constants.TenantFilter.ID_CONDITION)
 public class Company {
 
     @Id
@@ -28,7 +29,7 @@ public class Company {
         this.id = Objects.requireNonNull(id, "id");
         this.name = Objects.requireNonNull(name, "name");
         if (id.isBlank()) {
-            throw new IllegalArgumentException("id must not be blank");
+            throw new IllegalArgumentException(Constants.BLANK_ID_MESSAGE);
         }
     }
 
