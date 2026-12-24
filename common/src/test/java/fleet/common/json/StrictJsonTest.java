@@ -28,6 +28,7 @@ class StrictJsonTest {
         "{\"size\": \"7\"}",
         "{\"size\": true}",
         "{\"at\": 5}",
+        "{\"at\": \"yesterday\"}",
         "{\"name\": \"a\", \"name\": \"b\"}",
     })
     void refusesAValueThatItWouldHaveToGuess(String json) {

@@ -7,6 +7,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CreateUserRequest(
-        @NotBlank @Size(max = Constants.MAX_ID_LENGTH) String id,
+        @NotBlank @Size(max = Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String id,
         @NotNull @Pattern(regexp = Constants.ROLE_PATTERN) String role,
-        @Size(min = Constants.MIN_ID_LENGTH, max = Constants.MAX_ID_LENGTH) String companyId) {}
+        @Size(max = Constants.MAX_ID_LENGTH) @Pattern(regexp = fleet.common.Constants.ID_PATTERN) String companyId) {}

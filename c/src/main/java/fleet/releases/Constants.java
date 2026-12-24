@@ -1,5 +1,6 @@
 package fleet.releases;
 
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -20,6 +21,10 @@ public final class Constants {
     /** Room for the longest path after it is encoded. */
     public static final int MAX_CURSOR_LENGTH = 3000;
     public static final int MAX_FILES = 20_000;
+    /** Far above a real file, and low enough that the sizes of a release add up without overflow. */
+    public static final long MAX_FILE_BYTES = 10_000_000_000L;
+    /** A relative path that stays inside the folder of the release. */
+    public static final String FILE_PATH = "(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*/$)[^\\\\\\p{Cc}]+";
     public static final int MAX_ERROR_LENGTH = 500;
     public static final String NO_SUCH_RECORD = "No such record";
     public static final String NOT_ALLOWED = "You may not change this record";
@@ -41,6 +46,15 @@ public final class Constants {
         public static final int WHOLE_PERCENT = 100;
 
         private RolloutPlanner() {}
+    }
+
+    public static final class StartTimes {
+
+        public static final Instant EARLIEST = Instant.parse("1970-01-01T00:00:00Z");
+        public static final Instant LATEST = Instant.parse("9999-12-31T23:59:59Z");
+        public static final String OUT_OF_RANGE = "must be between the years 1970 and 9999";
+
+        private StartTimes() {}
     }
 
     public static final class StopRule {
@@ -84,7 +98,7 @@ public final class Constants {
         public static final String RELEASE_FOLDER = "releases";
         public static final String RELEASE_SUFFIX = ".json";
         /** Keeps a release name from pointing outside the release folder. */
-        public static final String RELEASE_NAME = "[A-Za-z0-9][A-Za-z0-9._-]*";
+        public static final String RELEASE_NAME = fleet.common.Constants.ID_PATTERN;
         public static final String SHA256 = "[0-9a-f]{64}";
         public static final Pattern TRAILING_NUMBER = Pattern.compile("\\d+$");
         public static final String UNKNOWN_RELEASE = "Unknown release: ";
