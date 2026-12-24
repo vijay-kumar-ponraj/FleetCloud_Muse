@@ -15,8 +15,9 @@ COPY app/build.gradle.kts app/
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon :app:dependencies --configuration runtimeClasspath
 
 COPY common/src common/src
+COPY a/src a/src
 COPY app/src app/src
-# The task modules have no sources yet. Copy their source folders here when they get some.
+# Add the source folder of a task module here when it gets sources.
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --build-cache :app:bootJar
 # Split the jar, so that the parts that rarely change get their own image layers.
 RUN java -Djarmode=tools -jar app/build/libs/app.jar extract --layers --destination /layers

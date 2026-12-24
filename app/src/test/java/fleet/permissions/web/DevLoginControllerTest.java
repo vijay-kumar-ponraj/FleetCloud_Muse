@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fleet.app.ApiExceptionHandler;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -34,8 +35,12 @@ class DevLoginControllerTest {
     @MockitoBean
     JwtEncoder encoder;
 
+    @MockitoBean
+    Clock clock;
+
     @Test
     void returnsATokenForAUserId() throws Exception {
+        when(clock.instant()).thenReturn(Instant.EPOCH);
         when(encoder.encode(any()))
                 .thenReturn(new Jwt("signed", Instant.EPOCH, Instant.MAX, Map.of("alg", "RS256"),
                         Map.of("sub", "u-1")));

@@ -30,4 +30,8 @@ public class PrincipalService {
     public void forget(String userId) {
         cache.invalidate(userId);
     }
+
+    public void forgetAll() {
+        cache.invalidateAll();
+    }
 }

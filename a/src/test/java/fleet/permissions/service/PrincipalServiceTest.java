@@ -52,6 +52,17 @@ class PrincipalServiceTest {
         verify(source, times(2)).find("u-1");
     }
 
+    @Test
+    void forgetsEveryoneWhenTheDataIsReplaced() {
+        when(source.find("u-1")).thenReturn(Optional.of(People.admin()));
+
+        service.find("u-1");
+        service.forgetAll();
+        service.find("u-1");
+
+        verify(source, times(2)).find("u-1");
+    }
+
     private void advance(Duration time) {
         nanos.addAndGet(time.toNanos());
     }

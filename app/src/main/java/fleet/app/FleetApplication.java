@@ -5,10 +5,16 @@ import org.springframework.boot.Banner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 /** With arguments, runs one command and exits. Without arguments, serves the HTTP API. */
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "fleet")
+@ConfigurationPropertiesScan("fleet")
+@EntityScan("fleet")
+@EnableJpaRepositories("fleet")
 public class FleetApplication {
 
     public static void main(String[] args) {

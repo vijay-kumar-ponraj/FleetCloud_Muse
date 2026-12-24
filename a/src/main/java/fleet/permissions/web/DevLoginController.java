@@ -20,10 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class DevLoginController {
 
     private final JwtEncoder encoder;
-    private final Clock clock = Clock.systemUTC();
+    private final Clock clock;
 
-    public DevLoginController(JwtEncoder encoder) {
+    public DevLoginController(JwtEncoder encoder, Clock clock) {
         this.encoder = encoder;
+        this.clock = clock;
     }
 
     @PostMapping("/dev/login")
