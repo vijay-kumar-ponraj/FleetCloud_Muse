@@ -1,7 +1,11 @@
 package fleet.app;
 
 import jakarta.validation.Validator;
-import jakarta.validation.ConstraintViolationException;
+import fleet.common.json.DataException;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import fleet.permissions.service.PrincipalService;
 import fleet.permissions.service.JdbcDataLoader;
 import fleet.permissions.service.FleetProperties;
@@ -71,21 +75,75 @@ class JdbcDataLoaderTest extends DatabaseTest {
         assertThat(count("am_stores") + count("user_stores")).isZero();
     }
 
-    @Test
-    void refusesARobotInAnUnknownStoreAndKeepsTheOldData(@TempDir Path folder) throws IOException {
-        write(folder, "org.json", ORG.replace("\"store_id\": \"st-1\"", "\"store_id\": \"st-9\""));
+    static Stream<Arguments> badOrgFiles() {
+        return Stream.of(
+                Arguments.of("null", "org.json: the file is empty"),
+                Arguments.of("[]", "org.json"),
+                Arguments.of("{\"companies\": [", "at line 1"),
+                Arguments.of(ORG.replace("\"robots\"", "\"rovers\""), "robots"),
+                Arguments.of(ORG.replace("[{\"id\": \"co-1\"", "[null, {\"id\": \"co-1\""), "companies[0]"),
+                Arguments.of(ORG.replace("\"One\"", "\" \""), "companies[0].name"),
+                Arguments.of(ORG.replace("\"company_id\": \"co-1\"", "\"company_id\": \"co-9\""),
+                        "store st-1 names unknown company co-9"),
+                Arguments.of(ORG.replace("\"store_id\": \"st-1\"", "\"store_id\": \"st-9\""),
+                        "robot rb-1 names unknown store st-9"),
+                Arguments.of(ORG.replace("[{\"id\": \"co-1\"",
+                                "[{\"id\": \"co-1\", \"name\": \"Twin\"}, {\"id\": \"co-1\""),
+                        "duplicate company id co-1"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("badOrgFiles")
+    void refusesABadOrgFileAndKeepsTheOldData(String org, String problem, @TempDir Path folder)
+            throws IOException {
+        write(folder, "org.json", org);
         write(folder, "users.json", "[]");
 
-        assertThatThrownBy(() -> loaderFor(folder).load()).isInstanceOf(IllegalStateException.class);
-        assertThat(count("robots")).isEqualTo(3);
+        assertRefused(folder, problem);
+    }
+
+    static Stream<Arguments> badUserFiles() {
+        return Stream.of(
+                Arguments.of("null", "users.json: the file is empty"),
+                Arguments.of("{}", "users.json"),
+                Arguments.of("[null]", "users.json: [0]"),
+                Arguments.of("""
+                        [{"id": "u-1", "role": "owner"}]""", "[0].role"),
+                Arguments.of("""
+                        [{"id": "u-1", "role": "company_user"}]""", "company_id is required"),
+                Arguments.of("""
+                        [{"id": "u-1", "role": "company_admin", "company_id": "co-9"}]""",
+                        "user u-1 names unknown company co-9"),
+                Arguments.of("""
+                        [{"id": "u-1", "role": "admin"}, {"id": "u-1", "role": "admin"}]""",
+                        "duplicate user id u-1"),
+                Arguments.of("""
+                        [{"id": "u-1", "role": "account_manager", "scope": {"stores": [null]}}]""",
+                        "[0].scope.stores[0]"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("badUserFiles")
+    void refusesABadUsersFileAndKeepsTheOldData(String users, String problem, @TempDir Path folder)
+            throws IOException {
+        write(folder, "org.json", ORG);
+        write(folder, "users.json", users);
+
+        assertRefused(folder, problem);
     }
 
     @Test
-    void refusesARecordWithABlankField(@TempDir Path folder) throws IOException {
-        write(folder, "org.json", ORG.replace("\"One\"", "\" \""));
-        write(folder, "users.json", "[]");
+    void refusesAMissingDataFolder(@TempDir Path folder) {
+        assertRefused(folder, "org.json");
+    }
 
-        assertThatThrownBy(() -> loaderFor(folder).load()).isInstanceOf(ConstraintViolationException.class);
+    private void assertRefused(Path folder, String problem) {
+        loader.load();
+
+        assertThatThrownBy(() -> loaderFor(folder).load())
+                .isInstanceOf(DataException.class)
+                .hasMessageContaining(problem);
+        assertThat(count("robots")).isEqualTo(3);
     }
 
     private static void write(Path folder, String file, String content) throws IOException {
