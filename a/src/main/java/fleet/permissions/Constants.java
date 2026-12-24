@@ -13,6 +13,8 @@ public final class Constants {
     public static final int MAX_PAGE_SIZE = 200;
     public static final int MAX_ID_LENGTH = 64;
     public static final int MAX_NAME_LENGTH = 200;
+    /** Room for the longest id after it is encoded. */
+    public static final int MAX_CURSOR_LENGTH = 400;
     public static final String NO_SUCH_RECORD = "No such record";
     public static final String NOT_ALLOWED = "You may not change this record";
     public static final String ROLE_PATTERN = "admin|account_manager|company_admin|company_user";

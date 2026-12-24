@@ -53,6 +53,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public CursorPage<UserResponse> list(String cursor, int limit) {
         return Pages.read(
+                "users",
                 users,
                 Specifications.users(policy.companyScope(context.require())),
                 cursor,

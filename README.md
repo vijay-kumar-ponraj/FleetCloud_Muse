@@ -111,6 +111,12 @@ curl -s -X POST http://localhost:8080/dev/login -H 'Content-Type: application/js
 curl -s http://localhost:8080/api/v1/robots -H 'Authorization: Bearer <token>'
 ```
 
+Lists return one page at a time. To read the next page, send the `next_cursor` value of the response back as the `cursor` parameter, until it is null.
+
+```bash
+curl -s 'http://localhost:8080/api/v1/robots?limit=10&cursor=<next_cursor>' -H 'Authorization: Bearer <token>'
+```
+
 The endpoints are listed in the [permissions design](a/ARCHITECTURE.md#http-api).
 
 ### Task B command

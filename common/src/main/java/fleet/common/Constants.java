@@ -13,6 +13,15 @@ public final class Constants {
 
     private Constants() {}
 
+    public static final class PageCursor {
+
+        /** Changes when the content of a cursor changes, so that an old cursor is refused. */
+        public static final String VERSION = "v1";
+        public static final String INVALID = "The cursor is not valid for this list";
+
+        private PageCursor() {}
+    }
+
     public static final class TenantFilter {
 
         public static final String NAME = "tenant";

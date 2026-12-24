@@ -41,6 +41,7 @@ public class StoreService {
     @Transactional(readOnly = true)
     public CursorPage<StoreResponse> list(String cursor, int limit) {
         return Pages.read(
+                "stores",
                 stores,
                 Specifications.stores(policy.storeScope(context.require())),
                 cursor,

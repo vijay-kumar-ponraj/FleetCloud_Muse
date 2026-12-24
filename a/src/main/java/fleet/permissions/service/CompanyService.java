@@ -33,6 +33,7 @@ public class CompanyService {
     @Transactional(readOnly = true)
     public CursorPage<CompanyResponse> list(String cursor, int limit) {
         return Pages.read(
+                "companies",
                 companies,
                 Specifications.companies(policy.companyScope(context.require())),
                 cursor,

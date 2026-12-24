@@ -215,7 +215,7 @@ Every error uses the Problem Details format of RFC 9457. One controller advice p
 
 ### Lists
 
-List endpoints use a cursor and a limit, sorted by id, with a default of 50 records and a maximum of 200. The fleet status list can also be narrowed by company or store. Returning whole lists was rejected because there are 10,000 robots. Page numbers were rejected because records can be skipped or repeated while the data changes.
+List endpoints use a cursor and a limit, sorted by id, with a default of 50 records and a maximum of 200. A response holds the records in `items` and the position of the next page in `next_cursor`, which is null on the last page. The cursor is an opaque token that works only on the list that issued it, so clients cannot depend on its content and it can change later. Using the last id as the cursor was rejected for that reason. The fleet status list can also be narrowed by company or store. Returning whole lists was rejected because there are 10,000 robots. Page numbers were rejected because records can be skipped or repeated while the data changes.
 
 ## Assumptions
 

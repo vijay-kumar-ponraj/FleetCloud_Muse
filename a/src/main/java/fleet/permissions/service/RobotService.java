@@ -42,6 +42,7 @@ public class RobotService {
     @Transactional(readOnly = true)
     public CursorPage<RobotResponse> list(String cursor, int limit) {
         return Pages.read(
+                "robots",
                 robots,
                 Specifications.robots(policy.storeScope(context.require())),
                 cursor,
