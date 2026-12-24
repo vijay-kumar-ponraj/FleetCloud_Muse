@@ -266,6 +266,33 @@ The design is described in [ARCHITECTURE.md](ARCHITECTURE.md) and in the archite
 - Do not delete, skip or weaken a test to make a build pass.
 - Do not use sleeps to wait for time to pass. Use a test clock.
 
+## Unit tests
+
+### Do
+
+- Name a unit test class after the class it tests, followed by `Test`, such as `CompanyControllerTest` for `CompanyController`.
+- Put the test in the same package as the class, under `src/test/java`.
+- Name each test method after the behaviour it checks, such as `rejectsABlankId`.
+- Use JUnit Jupiter for tests and AssertJ for assertions.
+- Check one behaviour in each test, and arrange, act and assert in that order.
+- Make every test independent, so that tests pass alone and in any order.
+- Cover success, failure, empty input and boundary values.
+- Use parameterized tests when only the inputs and expected results differ.
+- Mock only the collaborators of the class under test, with Mockito.
+- Test a controller with `@WebMvcTest` and mock its services with `@MockitoBean`.
+- Assert the exception type and, where it matters to the caller, its message.
+- Add a test that fails before you fix a bug.
+
+### Do not
+
+- Do not mock the class under test, records or entities.
+- Do not load the whole application with `@SpringBootTest` in a unit test.
+- Do not use a real database, network or clock in a unit test.
+- Do not test private methods directly.
+- Do not put conditions or loops in a test to decide what it asserts.
+- Do not share mutable state between tests.
+- Do not write a test without an assertion or a verification.
+
 ## Writing style for Markdown
 
 ### Do
