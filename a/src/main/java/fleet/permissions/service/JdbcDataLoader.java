@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Replaces the permission tables with the contents of {@code data-a}, as the database owner. The layout
- * of the two files is an assumption, and the records below are the only place that depends on it.
+ * Replaces the permission tables with the contents of {@code data-a}, as the database owner. The records
+ * below are the only place that depends on the layout of the two files.
  */
 @Component
 public class JdbcDataLoader implements DataLoader {
@@ -44,14 +44,21 @@ public class JdbcDataLoader implements DataLoader {
             @NotBlank String id,
             @NotBlank String role,
             String companyId,
-            List<String> companyIds,
-            List<String> storeIds,
+            Scope scope,
             Boolean active) {
 
         UserRecord {
-            companyIds = Objects.requireNonNullElse(companyIds, List.of());
-            storeIds = Objects.requireNonNullElse(storeIds, List.of());
+            scope = Objects.requireNonNullElse(scope, new Scope(null, null));
             active = Objects.requireNonNullElse(active, true);
+        }
+    }
+
+    /** The assignments of a user. Either list may be absent. */
+    record Scope(List<String> companies, List<String> stores) {
+
+        Scope {
+            companies = Objects.requireNonNullElse(companies, List.of());
+            stores = Objects.requireNonNullElse(stores, List.of());
         }
     }
 
@@ -116,7 +123,7 @@ public class JdbcDataLoader implements DataLoader {
         jdbc.update(
                 "INSERT INTO users (id, role, company_id, active) VALUES (?, ?, ?, ?)",
                 user.id(), role.name(), role.isStaff() ? null : user.companyId(), user.active());
-        for (String storeId : user.storeIds()) {
+        for (String storeId : user.scope().stores()) {
             StoreRecord store = stores.get(storeId);
             if (store != null && role == Role.ACCOUNT_MANAGER) {
                 jdbc.update(
@@ -130,7 +137,7 @@ public class JdbcDataLoader implements DataLoader {
                 LOG.warn("Skipped the assignment of store {} to user {}", storeId, user.id());
             }
         }
-        for (String companyId : user.companyIds()) {
+        for (String companyId : user.scope().companies()) {
             if (role == Role.ACCOUNT_MANAGER
                     && org.companies().stream().anyMatch(company -> company.id().equals(companyId))) {
                 jdbc.update(

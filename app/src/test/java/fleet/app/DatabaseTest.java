@@ -12,7 +12,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
 /** Starts the whole application on a PostgreSQL that runs the real schema files, and loads test data. */
-@SpringBootTest(properties = "fleet.data-folder=src/test/resources/data")
+@SpringBootTest(properties = "fleet.data-folder=src/test/resources/fixtures")
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "local"})
 abstract class DatabaseTest {
