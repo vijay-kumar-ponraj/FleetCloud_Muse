@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> Nothing is built yet. The repository holds only the design and an empty project skeleton, so no command runs and nothing has been tested.
+> Only the shared `common` module is built. No command runs yet, and there is no Docker setup.
 
 ## Current status
 
@@ -11,17 +11,19 @@ This repository is a take home exercise for Muse Gr.
 | --- | --- |
 | Design | Written |
 | Folder skeleton | Created |
-| Build and Docker files | Not started |
+| Shared module `common` | Built and tested |
+| Gradle build | Covers `common` only |
+| Docker files | Not started |
 | Task A, permissions | Not started |
 | Task B, fleet health | Not started |
 | Task C, releases | Not started |
 
-The next step is to add the Gradle build, the compose services and the command dispatch.
+The next step is task A, together with the compose services and the command dispatch.
 
 ## How to run
 
 > [!IMPORTANT]
-> These steps are planned. The files they need do not exist yet, so none of them works today.
+> Only the test command works today. The other steps are planned.
 
 ### Prerequisites
 
@@ -77,7 +79,7 @@ The first command prints the files to add, change and remove. The second prints 
 ./gradlew test
 ```
 
-Docker must be running, because the integration tests start a PostgreSQL container.
+Docker must be running, because the integration tests start a PostgreSQL container. If Gradle does not find JDK 25, set `JAVA_HOME` to its folder.
 
 ## Design
 
