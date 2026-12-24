@@ -12,10 +12,17 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
 /** Starts the whole application on a PostgreSQL that runs the real schema files, and loads test data. */
-@SpringBootTest(properties = "fleet.data-folder=src/test/resources/fixtures")
+@SpringBootTest(
+        classes = FleetApplication.class,
+        properties = {
+            "fleet.data-folder=src/test/resources/fixtures",
+            // Counts the statements, for the tests of list reads.
+            "spring.jpa.properties.hibernate.generate_statistics=true",
+            "logging.level.org.hibernate.engine.internal.StatisticalLoggingSessionEventListener=warn"
+        })
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "local"})
-abstract class DatabaseTest {
+public abstract class DatabaseTest {
 
     // One container for all database tests. Testcontainers removes it when the test run ends.
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17.12-alpine3.25")
