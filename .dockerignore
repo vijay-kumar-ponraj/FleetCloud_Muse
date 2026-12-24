@@ -1,0 +1,14 @@
+# Only the build inputs are sent to Docker, so the data pack and private documents stay out.
+*
+!gradlew
+!gradle
+!settings.gradle.kts
+!buildSrc
+!common
+!a
+!b
+!c
+!app
+**/build
+**/.gradle
+**/.DS_Store

@@ -1,7 +1,7 @@
 # Fleet cloud architecture
 
 > [!NOTE]
-> This document describes the design. So far only the shared module, the build and the command dispatch exist.
+> This document describes the design. So far only the shared module, the build, the command dispatch and the containers exist.
 
 ## Table of contents
 
@@ -101,6 +101,10 @@ flowchart LR
 ```
 
 With arguments, the `app` container runs one command, prints the answer and exits without starting a web server. Without arguments, it serves the HTTP API. In command mode the startup banner is off and logs go to standard error, so standard output holds only the answer. A command exits with status 0 on success and 2 for an unknown command or wrong arguments. The command arguments are not read as Spring settings, so they cannot change the configuration.
+
+The database keeps its files in memory, so every new database container starts empty and runs the current schema files. All data comes from `/data`, so nothing of value is lost. A named volume was rejected because an old schema would survive a change to the schema files.
+
+The API port is published only on the local machine, because the local API has no real login. Publishing it on every network interface was rejected because other machines could then reach it.
 
 ## Folders and modules
 

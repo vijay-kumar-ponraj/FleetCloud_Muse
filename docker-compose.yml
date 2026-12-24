@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17.12-alpine3.25
+    environment:
+      POSTGRES_DB: fleet
+      # No password, so the project holds no secret. The port is not published.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    # The data is rebuilt from /data, so it is kept in memory and every new container starts clean.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # Checking over TCP avoids the temporary server that runs while the database is first set up.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fleet"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    image: fleet-app:local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Only this machine can reach the API, because it has no authentication yet.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/data:ro

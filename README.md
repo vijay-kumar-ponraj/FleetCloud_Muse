@@ -3,7 +3,7 @@
 This repository is a take home exercise for Muse Gr.
 
 > [!NOTE]
-> The build is in place and the application starts, but none of the task commands exists yet. There is no Docker setup.
+> The build and the Docker setup are in place, but none of the task commands exists yet.
 
 ## Current status
 
@@ -14,17 +14,17 @@ This repository is a take home exercise for Muse Gr.
 | Shared module `common` | Built and tested |
 | Gradle build | Covers all modules |
 | Command dispatch | Built and tested |
-| Docker files | Not started |
+| Docker files | Built and tried from a clean clone |
 | Task A, permissions | Not started |
 | Task B, fleet health | Not started |
 | Task C, releases | Not started |
 
-The next step is the Docker build and the compose services, followed by task A.
+The next step is task A.
 
 ## How to run
 
 > [!IMPORTANT]
-> The build and test commands work today. The Docker and task commands are planned.
+> Building, testing and starting the service work today. The task commands are planned.
 
 ### Prerequisites
 
@@ -56,6 +56,10 @@ data/
 ```bash
 docker compose up --build
 ```
+
+The API listens on port 8080 of your own machine only. It has no endpoints yet, and the application does not connect to the database yet.
+
+Run this before any task command. If no image has been built, `docker compose run` builds it and writes the build log to standard output together with the answer.
 
 ### Commands for task A
 

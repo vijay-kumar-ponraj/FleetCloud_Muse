@@ -24,7 +24,7 @@ class TenantFilterTest {
     @Container
     @ServiceConnection
     static final PostgreSQLContainer POSTGRES =
-            new PostgreSQLContainer("postgres:17-alpine").withInitScript("test-schema.sql");
+            new PostgreSQLContainer("postgres:17.12-alpine3.25").withInitScript("test-schema.sql");
 
     @PersistenceContext
     EntityManager entityManager;
